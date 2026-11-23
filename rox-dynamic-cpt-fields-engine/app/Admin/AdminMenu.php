@@ -230,60 +230,9 @@ class AdminMenu {
 			wp_die( esc_html__( 'You do not have sufficient permissions to access this page.', 'rox-dynamic-cpt-fields-engine' ) );
 		}
 
-		// Add inline styles for admin page layout.
-		$this->add_admin_page_styles();
-
 		?>
 		<div id="rdcfe-root" class="rdcfe-root"></div>
 		<?php
-	}
-
-	/**
-	 * Add inline styles for admin page.
-	 *
-	 * @return void
-	 */
-	private function add_admin_page_styles(): void {
-		$inline_css = sprintf(
-			'
-			/* Position below WordPress admin bar */
-			#rdcfe-root {
-				margin: 0 0 0 -20px;
-				min-height: calc(100vh - 32px - 56px);
-				background: #f9fafb;
-			}
-			#wpcontent {
-				padding-left: 0;
-			}
-			#wpbody-content {
-				padding-bottom: 0;
-			}
-			@media screen and (max-width: 782px) {
-				#rdcfe-root {
-					margin-left: -10px;
-					min-height: calc(100vh - 46px - 56px);
-				}
-			}
-			/* Hide footer */
-			#wpfooter {
-				display: none;
-			}
-			/* Loading state */
-			#rdcfe-root:empty::before {
-				content: %s;
-				display: flex;
-				align-items: center;
-				justify-content: center;
-				min-height: 300px;
-				color: #6b7280;
-				font-size: 14px;
-			}
-		',
-			wp_json_encode( __( 'Loading...', 'rox-dynamic-cpt-fields-engine' ) )
-		);
-
-		// Attach to common admin style.
-		wp_add_inline_style( 'common', $inline_css );
 	}
 
 	/**

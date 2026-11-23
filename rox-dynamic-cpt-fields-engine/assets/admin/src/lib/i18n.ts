@@ -42,7 +42,7 @@ function getI18n(): WpI18n {
       number === 1 ? single : plural,
     sprintf: (format: string, ...args: unknown[]) => {
       let i = 0;
-      return format.replace(/%s/g, () => String(args[i++] ?? ''));
+      return format.replace(/%[sd]/g, () => String(args[i++] ?? ''));
     },
   };
 }

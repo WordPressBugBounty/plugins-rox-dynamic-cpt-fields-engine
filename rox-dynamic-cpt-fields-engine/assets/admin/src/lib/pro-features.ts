@@ -7,6 +7,8 @@
  * @package DynamicCPTFieldsEngine
  */
 
+import { __, sprintf } from './i18n';
+
 /**
  * Pro-only field types
  */
@@ -183,7 +185,7 @@ export function isProFeature(
  * Get feature description for upgrade modal
  */
 export function getFeatureDescription(feature: string): string {
-  return PRO_FEATURE_DESCRIPTIONS[feature] || `Unlock ${feature} with Pro`;
+  return PRO_FEATURE_DESCRIPTIONS[feature] || sprintf(__('Unlock %s with Pro', 'rox-dynamic-cpt-fields-engine'), feature);
 }
 
 /**

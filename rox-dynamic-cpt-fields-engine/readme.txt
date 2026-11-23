@@ -3,7 +3,7 @@ Contributors: ataurr
 Tags: custom post types, custom fields, taxonomies, meta fields, dynamic content
 Requires at least: 6.5
 Tested up to: 7.1
-Stable tag: 1.2.1
+Stable tag: 1.2.2
 Requires PHP: 8.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -320,6 +320,13 @@ Dynamic Fields Engine is a WordPress CPT plugin built on PHP 8.0+ with PSR-4 aut
 
 
 == Changelog ==
+= 1.2.2 =
+* Updated: New Dynamic Fields Engine logo in the admin dashboard.
+* Improved: Cleaner admin page styling.
+* Improved: Admin texts across Location Rules, Query Builder, Listing Templates and Metaboxes are now fully translatable.
+* Improved: Item counts (e.g. "1 row" / "2 rows") now translate correctly in every language.
+* Updated: Translation template (.pot) file.
+
 = 1.2.1 =
 * Fixed: Repeater data could break or disappear when a value contained quotes (") or backslashes (\). Saving now preserves the data in post types, taxonomies, metaboxes, user meta and options pages.
 * Fixed: Saving a plugin's configuration with quotes or backslashes in a setting could make the whole config load empty.

@@ -66,6 +66,13 @@
   /* Reset styles for RDCFE admin container */
   #rdcfe-root {
     background: #f3f4f6 !important;
+    margin-inline-start: -20px; /* cancel #wpcontent padding (RTL-safe) */
+  }
+
+  @media screen and (max-width: 782px) {
+    #rdcfe-root {
+      margin-inline-start: -10px;
+    }
   }
 
   #rdcfe-admin {
@@ -134,6 +141,13 @@
 
   #rdcfe-admin a:hover {
     text-decoration: none;
+  }
+
+  /* No focus ring on the logo link. !important beats WP core's unlayered a:focus. */
+  #rdcfe-root .rdcfe-brand-link:focus,
+  #rdcfe-root .rdcfe-brand-link:focus-visible {
+    outline: none !important;
+    box-shadow: none !important;
   }
 
   /* Hide WordPress admin default notices */
