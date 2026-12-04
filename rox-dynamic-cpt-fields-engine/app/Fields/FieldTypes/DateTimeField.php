@@ -148,7 +148,7 @@ class DateTimeField extends AbstractFieldType {
 			return '';
 		}
 
-		$value = sanitize_text_field( (string) $value );
+		$value = sanitize_text_field( $this->scalar_string( $value ) );
 
 		// Handle datetime-local format (Y-m-dTH:i) - convert T to space.
 		if ( preg_match( '/^(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2})$/', $value, $matches ) ) {

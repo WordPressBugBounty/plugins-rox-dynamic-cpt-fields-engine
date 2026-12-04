@@ -1,4 +1,5 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { QUERY_REPEATER_FIELDS_KEY } from './useQueries';
 import { metaboxesApi, MetaboxConfig } from '../services/api';
 import type { MetaField, MetaFieldOption, ConditionalLogic, ConditionalRule } from './usePostTypes';
 import { normalizeMetaFields } from './usePostTypes';
@@ -260,6 +261,8 @@ export function useCreateMetabox() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: METABOXES_QUERY_KEY });
+      // Repeaters live in field groups / post types: refresh the listing builder's list.
+      queryClient.invalidateQueries({ queryKey: QUERY_REPEATER_FIELDS_KEY });
     },
   });
 }
@@ -278,6 +281,8 @@ export function useUpdateMetabox() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: METABOXES_QUERY_KEY });
+      // Repeaters live in field groups / post types: refresh the listing builder's list.
+      queryClient.invalidateQueries({ queryKey: QUERY_REPEATER_FIELDS_KEY });
     },
   });
 }
@@ -293,6 +298,8 @@ export function useDeleteMetabox() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: METABOXES_QUERY_KEY });
+      // Repeaters live in field groups / post types: refresh the listing builder's list.
+      queryClient.invalidateQueries({ queryKey: QUERY_REPEATER_FIELDS_KEY });
     },
   });
 }
@@ -308,6 +315,8 @@ export function useToggleMetaboxStatus() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: METABOXES_QUERY_KEY });
+      // Repeaters live in field groups / post types: refresh the listing builder's list.
+      queryClient.invalidateQueries({ queryKey: QUERY_REPEATER_FIELDS_KEY });
     },
   });
 }
@@ -323,6 +332,8 @@ export function useDuplicateMetabox() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: METABOXES_QUERY_KEY });
+      // Repeaters live in field groups / post types: refresh the listing builder's list.
+      queryClient.invalidateQueries({ queryKey: QUERY_REPEATER_FIELDS_KEY });
     },
   });
 }

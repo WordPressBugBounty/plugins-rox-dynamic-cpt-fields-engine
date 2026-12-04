@@ -77,7 +77,7 @@ class TextareaField extends AbstractFieldType {
 			return nl2br( sanitize_textarea_field( (string) $value ) );
 		}
 
-		return sanitize_textarea_field( (string) $value );
+		return sanitize_textarea_field( $this->scalar_string( $value ) );
 	}
 
 	/**

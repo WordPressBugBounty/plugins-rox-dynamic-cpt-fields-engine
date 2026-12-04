@@ -1096,8 +1096,12 @@ export interface ListingConfigData {
   relation_anchor?: string;
   /** For grid — page size for relation_children pagination (0 = unlimited). */
   posts_per_page?: number;
-  /** For grid — number of CSS columns (1–6). */
+  /** For grid — number of CSS columns (1–6) on desktop. */
   columns?: number;
+  /** For grid — columns at 1024px and below (1–6; 0 or absent = Auto: 2, or 1 for a one-column grid). */
+  columns_tablet?: number;
+  /** For grid — columns at 767px and below (1–6; 0 or absent = Auto: 1). */
+  columns_mobile?: number;
   /** For grid — display mode. */
   layout?: 'grid' | 'slider';
   /** For grid + slider — show prev/next arrows. */

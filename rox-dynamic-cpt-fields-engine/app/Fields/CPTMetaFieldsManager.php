@@ -1366,8 +1366,10 @@ class CPTMetaFieldsManager {
 				continue;
 			}
 
-			// URL validation.
-			if ( 'url' === $field_type && ! filter_var( $value, FILTER_VALIDATE_URL ) ) {
+			// URL validation: the URL field's own rule (scheme optional, as in
+			// the browser check and field groups), not a bare FILTER_VALIDATE_URL.
+			$url_type = 'url' === $field_type ? FieldTypeRegistry::get_instance()->get( 'url' ) : null;
+			if ( null !== $url_type && is_wp_error( $url_type->validate( $value, $field ) ) ) {
 				$errors[ $field_name ] = sprintf(
 					/* translators: %s: field label */
 					__( '%s must be a valid URL.', 'rox-dynamic-cpt-fields-engine' ),

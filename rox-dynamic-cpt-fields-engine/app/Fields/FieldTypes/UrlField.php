@@ -85,7 +85,7 @@ class UrlField extends AbstractFieldType {
 	 * @return string The sanitized value.
 	 */
 	public function sanitize( mixed $value, array $field ): string {
-		$url = (string) $value;
+		$url = $this->scalar_string( $value );
 
 		// If empty, return empty string.
 		if ( empty( $url ) ) {

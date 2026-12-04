@@ -85,7 +85,7 @@ class EmailField extends AbstractFieldType {
 	 * @return string The sanitized value.
 	 */
 	public function sanitize( mixed $value, array $field ): string {
-		return sanitize_email( (string) $value );
+		return sanitize_email( $this->scalar_string( $value ) );
 	}
 
 	/**

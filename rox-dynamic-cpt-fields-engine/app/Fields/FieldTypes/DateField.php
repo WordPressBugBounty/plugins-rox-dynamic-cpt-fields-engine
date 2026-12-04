@@ -133,7 +133,7 @@ class DateField extends AbstractFieldType {
 			return '';
 		}
 
-		$value = sanitize_text_field( (string) $value );
+		$value = sanitize_text_field( $this->scalar_string( $value ) );
 
 		// Already in Y-m-d format.
 		if ( preg_match( '/^\d{4}-\d{2}-\d{2}$/', $value ) ) {

@@ -93,7 +93,7 @@ class TextField extends AbstractFieldType {
 	 * @return string The sanitized value.
 	 */
 	public function sanitize( mixed $value, array $field ): string {
-		return sanitize_text_field( (string) $value );
+		return sanitize_text_field( $this->scalar_string( $value ) );
 	}
 
 	/**

@@ -124,6 +124,17 @@ abstract class AbstractFieldType implements FieldTypeInterface {
 	}
 
 	/**
+	 * A single-value field's input as a string. Arrays / objects (a crafted
+	 * `name[]=x` request) become empty instead of "Array".
+	 *
+	 * @param mixed $value Raw value.
+	 * @return string
+	 */
+	protected function scalar_string( mixed $value ): string {
+		return is_scalar( $value ) ? (string) $value : '';
+	}
+
+	/**
 	 * Check if a value is empty.
 	 *
 	 * @param mixed $value The value to check.

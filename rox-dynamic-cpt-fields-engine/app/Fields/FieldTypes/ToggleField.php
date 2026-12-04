@@ -76,10 +76,18 @@ class ToggleField extends AbstractFieldType {
 	 *
 	 * @param mixed                $value The value to sanitize.
 	 * @param array<string, mixed> $field The field configuration.
-	 * @return bool The sanitized value.
+	 * Stored as '1' / '0', never empty: an empty value means "never set" and
+	 * shows the default again, so a toggle defaulting to On could not be
+	 * switched off.
+	 *
+	 * @return string '1' (on) or '0' (off).
 	 */
-	public function sanitize( mixed $value, array $field ): bool {
-		return (bool) $value;
+	public function sanitize( mixed $value, array $field ): string {
+		if ( is_array( $value ) ) {
+			$value = end( $value ); // Hidden "0" + checkbox "1" posted under one name.
+		}
+
+		return ( is_scalar( $value ) && filter_var( $value, FILTER_VALIDATE_BOOLEAN ) ) ? '1' : '0';
 	}
 
 	/**

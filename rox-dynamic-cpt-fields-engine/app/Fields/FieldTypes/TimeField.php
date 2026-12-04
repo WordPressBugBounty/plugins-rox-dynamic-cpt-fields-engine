@@ -110,7 +110,7 @@ class TimeField extends AbstractFieldType {
 			return '';
 		}
 
-		$value = sanitize_text_field( (string) $value );
+		$value = sanitize_text_field( $this->scalar_string( $value ) );
 
 		// Already in H:i or H:i:s format.
 		if ( preg_match( '/^\d{2}:\d{2}(:\d{2})?$/', $value ) ) {

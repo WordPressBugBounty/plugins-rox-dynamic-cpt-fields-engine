@@ -113,7 +113,7 @@ class WysiwygField extends AbstractFieldType {
 		}
 
 		// Use wp_kses_post to allow safe HTML.
-		return wp_kses_post( (string) $value );
+		return wp_kses_post( $this->scalar_string( $value ) );
 	}
 
 	/**

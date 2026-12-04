@@ -86,7 +86,7 @@ class ColorField extends AbstractFieldType {
 			return '';
 		}
 
-		$value = sanitize_text_field( (string) $value );
+		$value = sanitize_text_field( $this->scalar_string( $value ) );
 
 		// Validate hex color format.
 		if ( preg_match( '/^#([A-Fa-f0-9]{6}|[A-Fa-f0-9]{3})$/', $value ) ) {

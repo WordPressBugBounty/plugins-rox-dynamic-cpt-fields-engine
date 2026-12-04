@@ -97,18 +97,26 @@ class NumberField extends AbstractFieldType {
 	 * @return int|float|string The sanitized value.
 	 */
 	public function sanitize( mixed $value, array $field ): int|float|string {
-		if ( '' === $value || null === $value ) {
-			return '';
+		$value = is_string( $value ) ? trim( $value ) : $value;
+		if ( '' === $value || null === $value || ! is_numeric( $value ) ) {
+			return ''; // Not a number: store nothing rather than 0.
 		}
 
-		// Determine if we should return int or float.
-		$step = $field['step'] ?? 1;
+		$number = (float) $value;
+		$step   = $field['step'] ?? '';
+		$step   = is_scalar( $step ) ? strtolower( trim( (string) $step ) ) : '';
 
-		if ( is_float( $step ) || str_contains( (string) $step, '.' ) ) {
-			return (float) $value;
+		// No step (values from REST / import): keep what was sent.
+		if ( '' === $step ) {
+			return floor( $number ) === $number ? (int) $number : $number;
 		}
 
-		return (int) $value;
+		// A decimal step or `any` keeps the fraction; a whole-number step keeps integers.
+		if ( 'any' === $step || str_contains( $step, '.' ) ) {
+			return $number;
+		}
+
+		return (int) round( $number );
 	}
 
 	/**

@@ -1,4 +1,5 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { QUERY_REPEATER_FIELDS_KEY } from './useQueries';
 import { postTypesApi, PostTypeConfig } from '../services/api';
 import { coerceMetaFieldsArray, transformMetaFieldsForApi } from '../lib/meta-field-api';
 
@@ -361,6 +362,8 @@ export function useCreatePostType() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: POST_TYPES_QUERY_KEY });
+      // Repeaters live in field groups / post types: refresh the listing builder's list.
+      queryClient.invalidateQueries({ queryKey: QUERY_REPEATER_FIELDS_KEY });
     },
   });
 }
@@ -380,6 +383,8 @@ export function useUpdatePostType() {
     onSuccess: (formData, { id }) => {
       queryClient.setQueryData([...POST_TYPES_QUERY_KEY, id], formData);
       queryClient.invalidateQueries({ queryKey: POST_TYPES_QUERY_KEY });
+      // Repeaters live in field groups / post types: refresh the listing builder's list.
+      queryClient.invalidateQueries({ queryKey: QUERY_REPEATER_FIELDS_KEY });
     },
   });
 }
@@ -395,6 +400,8 @@ export function useDeletePostType() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: POST_TYPES_QUERY_KEY });
+      // Repeaters live in field groups / post types: refresh the listing builder's list.
+      queryClient.invalidateQueries({ queryKey: QUERY_REPEATER_FIELDS_KEY });
     },
   });
 }
@@ -410,6 +417,8 @@ export function useTogglePostTypeStatus() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: POST_TYPES_QUERY_KEY });
+      // Repeaters live in field groups / post types: refresh the listing builder's list.
+      queryClient.invalidateQueries({ queryKey: QUERY_REPEATER_FIELDS_KEY });
     },
   });
 }
@@ -425,6 +434,8 @@ export function useDuplicatePostType() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: POST_TYPES_QUERY_KEY });
+      // Repeaters live in field groups / post types: refresh the listing builder's list.
+      queryClient.invalidateQueries({ queryKey: QUERY_REPEATER_FIELDS_KEY });
     },
   });
 }

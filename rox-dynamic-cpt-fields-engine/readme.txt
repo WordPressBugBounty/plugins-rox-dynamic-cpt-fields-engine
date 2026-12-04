@@ -3,7 +3,7 @@ Contributors: ataurr
 Tags: custom post types, custom fields, taxonomies, meta fields, dynamic content
 Requires at least: 6.5
 Tested up to: 7.1
-Stable tag: 1.2.2
+Stable tag: 1.2.3
 Requires PHP: 8.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -320,6 +320,16 @@ Dynamic Fields Engine is a WordPress CPT plugin built on PHP 8.0+ with PSR-4 aut
 
 
 == Changelog ==
+= 1.2.3 =
+* Improved: Toggle fields can now be switched off when their default is On; values are saved as 1 / 0.
+* Improved: Number fields keep decimals (2.5 stays 2.5) and save an empty value instead of 0 for invalid input.
+* Improved: Text, email, date and other fields no longer save the word "Array" when they receive a list.
+* Improved: URL fields use the same check in the browser and on the server.
+* Improved: Gallery and relationship fields no longer accept negative min / max values.
+* Improved: In bulk options, a label like "status:Checked" stays a label instead of pre-checking the option.
+* Improved: The location rules summary and Pro feature descriptions can be translated.
+* Improved: Strings with translation context are now included in the .pot file.
+
 = 1.2.2 =
 * Updated: New Dynamic Fields Engine logo in the admin dashboard.
 * Improved: Cleaner admin page styling.

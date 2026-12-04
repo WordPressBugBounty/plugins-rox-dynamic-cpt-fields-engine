@@ -2,14 +2,14 @@
 # This file is distributed under the GPL v2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Dynamic Fields Engine 1.2.2\n"
+"Project-Id-Version: Dynamic Fields Engine 1.2.3\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/rox-dynamic-cpt-fields-engine\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-23T11:47:33+00:00\n"
+"POT-Creation-Date: 2026-12-03T08:46:22+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: rox-dynamic-cpt-fields-engine\n"
@@ -384,7 +384,7 @@ msgid "%s is required."
 msgstr ""
 
 #. translators: %s: field label
-#: app/Fields/CPTMetaFieldsManager.php:1373
+#: app/Fields/CPTMetaFieldsManager.php:1375
 #: app/Fields/FieldGroupManager.php:414
 #: app/Fields/FieldTypes/UrlField.php:134
 #, php-format
@@ -392,7 +392,7 @@ msgid "%s must be a valid URL."
 msgstr ""
 
 #. translators: %s: field label
-#: app/Fields/CPTMetaFieldsManager.php:1382
+#: app/Fields/CPTMetaFieldsManager.php:1384
 #: app/Fields/FieldGroupManager.php:423
 #: app/Fields/FieldTypes/EmailField.php:116
 #, php-format
@@ -537,19 +537,19 @@ msgid "Clear All"
 msgstr ""
 
 #. translators: %s: field label
-#: app/Fields/FieldTypes/NumberField.php:139
+#: app/Fields/FieldTypes/NumberField.php:147
 #, php-format
 msgid "%s must be a number."
 msgstr ""
 
 #. translators: 1: field label, 2: min value
-#: app/Fields/FieldTypes/NumberField.php:153
+#: app/Fields/FieldTypes/NumberField.php:161
 #, php-format
 msgid "%1$s must be at least %2$s."
 msgstr ""
 
 #. translators: 1: field label, 2: max value
-#: app/Fields/FieldTypes/NumberField.php:166
+#: app/Fields/FieldTypes/NumberField.php:174
 #, php-format
 msgid "%1$s must not exceed %2$s."
 msgstr ""
@@ -1419,6 +1419,118 @@ msgid "is not equal to"
 msgstr ""
 
 #: assets/build/main.js
+msgid "Nested fields grouped as a single object"
+msgstr ""
+
+#: assets/build/main.js
+msgid "Repeatable rows of fields"
+msgstr ""
+
+#: assets/build/main.js
+msgid "Multiple image gallery picker"
+msgstr ""
+
+#: assets/build/main.js
+msgid "Link posts together dynamically"
+msgstr ""
+
+#: assets/build/main.js
+msgid "Advanced term picker"
+msgstr ""
+
+#: assets/build/main.js
+msgid "User selection field"
+msgstr ""
+
+#: assets/build/main.js
+msgid "Group fields under tabs"
+msgstr ""
+
+#: assets/build/main.js
+msgid "Collapsible field sections"
+msgstr ""
+
+#: assets/build/main.js
+msgid "Close Tab/Accordion groups"
+msgstr ""
+
+#: assets/build/main.js
+msgid "Custom HTML content display"
+msgstr ""
+
+#: assets/build/main.js
+msgid "Build advanced WP_Query with visual interface"
+msgstr ""
+
+#: assets/build/main.js
+msgid "Create dynamic listing templates"
+msgstr ""
+
+#: assets/build/main.js
+msgid "Define one-to-one, one-to-many, and many-to-many relationships"
+msgstr ""
+
+#: assets/build/main.js
+msgid "Show/hide content based on conditions"
+msgstr ""
+
+#: assets/build/main.js
+msgid "Customize admin list columns"
+msgstr ""
+
+#: assets/build/main.js
+msgid "Add custom filters to admin lists"
+msgstr ""
+
+#: assets/build/main.js
+msgid "AI-powered schema generation"
+msgstr ""
+
+#: assets/build/main.js
+msgid "Show/hide fields based on other field values"
+msgstr ""
+
+#: assets/build/main.js
+msgid "Custom regex patterns for validation"
+msgstr ""
+
+#: assets/build/main.js
+msgid "Enable fields in Quick Edit"
+msgstr ""
+
+#: assets/build/main.js
+msgid "Track field value revisions"
+msgstr ""
+
+#: assets/build/main.js
+msgid "Target specific page templates"
+msgstr ""
+
+#: assets/build/main.js
+msgid "Target child/parent pages"
+msgstr ""
+
+#: assets/build/main.js
+msgid "Target by post author"
+msgstr ""
+
+#: assets/build/main.js
+msgid "Target by post format"
+msgstr ""
+
+#: assets/build/main.js
+msgid "Target posts with specific terms"
+msgstr ""
+
+#: assets/build/main.js
+msgid "Target by user capability"
+msgstr ""
+
+#: assets/build/main.js
+msgid "Use OR logic in location rules"
+msgstr ""
+
+#: assets/build/main.js
 msgid "Unlock %s with Pro"
 msgstr ""
 
@@ -2007,6 +2119,18 @@ msgid "Example: 2 slides per view with 10 query results — visitors swipe to se
 msgstr ""
 
 #: assets/build/main.js
+msgid "Tablet (1024px and below)"
+msgstr ""
+
+#: assets/build/main.js
+msgid "Mobile (767px and below)"
+msgstr ""
+
+#: assets/build/main.js
+msgid "Blocks, Elementor widgets and shortcodes use these values unless they set their own."
+msgstr ""
+
+#: assets/build/main.js
 msgid "Slider options"
 msgstr ""
 
@@ -2207,6 +2331,10 @@ msgid "Default loop"
 msgstr ""
 
 #: assets/build/main.js
+msgid "%1$d / %2$d / %3$d (desktop / tablet / mobile)"
+msgstr ""
+
+#: assets/build/main.js
 msgid "Delete Grid"
 msgstr ""
 
@@ -2236,6 +2364,10 @@ msgstr ""
 
 #: assets/build/main.js
 msgid "to persist."
+msgstr ""
+
+#: assets/build/main.js
+msgid "Auto (%d)"
 msgstr ""
 
 #: assets/build/main.js
@@ -8143,7 +8275,25 @@ msgid "Profile (Own)"
 msgstr ""
 
 #: assets/build/main.js
+msgid "%1$s is \"%2$s\""
+msgstr ""
+
+#: assets/build/main.js
+msgid "%1$s is not \"%2$s\""
+msgstr ""
+
+#: assets/build/main.js
+msgctxt "location rules: all must match"
+msgid "AND"
+msgstr ""
+
+#: assets/build/main.js
 msgid "Group %d: %s"
+msgstr ""
+
+#: assets/build/main.js
+msgctxt "location rules: any group may match"
+msgid "OR"
 msgstr ""
 
 #: assets/build/main.js
@@ -10487,11 +10637,59 @@ msgid "Inline row"
 msgstr ""
 
 #: assets/build/main.js
+msgid "Wrap to the next line (default)"
+msgstr ""
+
+#: assets/build/main.js
+msgid "Keep side by side"
+msgstr ""
+
+#: assets/build/main.js
+msgid "No (default)"
+msgstr ""
+
+#: assets/build/main.js
+msgid "Yes (default)"
+msgstr ""
+
+#: assets/build/main.js
 msgid "Dynamic Meta flow"
 msgstr ""
 
 #: assets/build/main.js
 msgid "Use \"Inline row\" on each meta you want on the same line (e.g. date + author). They must be next to each other in the canvas."
+msgstr ""
+
+#: assets/build/main.js
+msgid "Dynamic Link flow"
+msgstr ""
+
+#: assets/build/main.js
+msgid "Use \"Inline row\" on each link you want on the same line (e.g. Read More + Book Now). They share the width equally and must be next to each other in the canvas."
+msgstr ""
+
+#: assets/build/main.js
+msgid "On narrow cards"
+msgstr ""
+
+#: assets/build/main.js
+msgid "\"Keep side by side\" keeps the links on one row; long labels wrap inside the button. Setting it on one link applies to the whole row."
+msgstr ""
+
+#: assets/build/main.js
+msgid "Show arrow"
+msgstr ""
+
+#: assets/build/main.js
+msgid "The arrow after the link text. Set it on each link separately."
+msgstr ""
+
+#: assets/build/main.js
+msgid "Stick to card bottom"
+msgstr ""
+
+#: assets/build/main.js
+msgid "Lines up this link across cards of different text length. In an inline row, turning it on for one link moves the whole row."
 msgstr ""
 
 #: assets/build/main.js

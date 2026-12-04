@@ -82,7 +82,7 @@ class RadioField extends AbstractFieldType {
 	 * @return string The sanitized value.
 	 */
 	public function sanitize( mixed $value, array $field ): string {
-		$value   = sanitize_text_field( (string) $value );
+		$value   = sanitize_text_field( $this->scalar_string( $value ) );
 		$choices = $this->get_field_choices( $field );
 
 		if ( '' !== $value && ! array_key_exists( $value, $choices ) ) {
