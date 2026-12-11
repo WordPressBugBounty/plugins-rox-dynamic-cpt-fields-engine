@@ -2,8 +2,8 @@
 Contributors: ataurr
 Tags: custom post types, custom fields, taxonomies, meta fields, dynamic content
 Requires at least: 6.5
-Tested up to: 7.1
-Stable tag: 1.2.3
+Tested up to: 7.2
+Stable tag: 1.2.4
 Requires PHP: 8.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -40,6 +40,8 @@ https://youtu.be/-PVUbg_ol4o?si=G1sjACyk7RJ4phTa
 
   **AI Assistant:** Describe your content model in plain language and get CPTs, taxonomies, fields, queries, listings, and relations in seconds.
 
+  **AI Assistant Access (MCP):** Let Claude, Cursor, VS Code or any MCP client drive DFE in plain language — off by default, admin-only, with a preview-and-confirm step on every change.
+
 
 ## Custom Post Types
 
@@ -47,7 +49,7 @@ Get a visual interface to create & manage [custom post types in WordPress](https
 
 https://youtu.be/ednz5Q63zfU?si=R3EVg3FkPS4dIjnu
 
-Plus, export any wp custom post type configuration to PHP with one click from Settings → Tools → PHP Generation and drop it into a theme or plugin for version-controlled deployments. This also protects custom post types in WordPress, since the PHP-registered schema lives in your theme, so your content types survive even if the plugin is deactivated.
+Plus, export any configuration to PHP with one click from Settings → Tools → PHP Generation. The PHP-registered schema lives in your theme, so your content types survive even if the plugin is deactivated.
 
 
    **Basic settings:** Plural/singular labels, slug, description, menu icon, menu position
@@ -60,11 +62,9 @@ Plus, export any wp custom post type configuration to PHP with one click from Se
 
 ## WordPress Custom Taxonomies
 
-[WordPress taxonomies](https://wpmet.com/plugin/dynamic-field-engine/taxonomies/?utm_source=org&utm_medium=readme) let you organize and filter content across any custom post type. DFE helps you create custom taxonomy in WordPress, both hierarchical (like categories) or flat (like tags), and attach them to one or more post types. Use a custom taxonomy template to display grouped WordPress taxonomies, or add term meta fields for richer filtering.
+[WordPress taxonomies](https://wpmet.com/plugin/dynamic-field-engine/taxonomies/?utm_source=org&utm_medium=readme) organize and filter content across any custom post type — hierarchical (categories) or flat (tags), attached to one or more post types. Configure slugs, rewrite rules, REST visibility, admin columns, and tag cloud support. Term screens take custom meta fields for a color swatch, image, or SEO label.
 
 https://youtu.be/T420G4LxLzA?si=hgJsF0Eprq4hcu3Y
-
-You can configure slugs, rewrite rules, REST visibility, admin column display, and tag cloud support. Taxonomy term screens support custom meta fields to add a color swatch, image, or SEO label to any term.
 
 
   **Type:** Hierarchical (like categories) or flat (like tags)
@@ -82,7 +82,7 @@ You can configure slugs, rewrite rules, REST visibility, admin column display, a
 
 ## Meta Boxes, Custom Fields & WordPress Metadata
 
-With DFE Meta Boxes, you can add [structured custom fields](https://wpmet.com/plugin/dynamic-field-engine/custom-fields/?utm_source=org&utm_medium=readme) to any post type, taxonomy term, user profile, or options page. This is where you add metadata in WordPress with precise control over where fields appear and how they group together.
+With DFE Meta Boxes, you can add [structured custom fields](https://wpmet.com/plugin/dynamic-field-engine/custom-fields/?utm_source=org&utm_medium=readme) to any post type, taxonomy term, user profile, or options page. 26+ field types, location rules for every screen, predictable meta keys your templates and listings can read.
 
 Field groups use location rules to target the exact screen to add and edit metadata in WordPress. This WordPress metadata plugin has 26+ field types and stores predictable meta keys that your templates and listings can read.
 
@@ -146,14 +146,11 @@ Pro adds more targeting parameters (page template, post parent, post author, pos
 
 Register global admin settings pages alongside your custom post types to store site-wide data — header settings, social links, contact info, API keys, and global defaults — in the WordPress options table. You can use the same 26-type field builder as post types & meta boxes.
 
-For a better site content structure, implement this setting within store header/footer content, contact details, social links, or any global configuration.
-
 
 ## Import, Export & Snapshots
 
-Export and import custom post types, taxonomies, and field groups between sites with JSON. The import flow validates the incoming file, shows a diff preview of exactly what will change, and lets you resolve slug conflicts before applying. Snapshots let you roll back to a previous state at any time with no complex setup.
+Export and import custom post types, taxonomies, and field groups as JSON. Imports validate the file, show a diff preview, and let you resolve slug conflicts before applying. Snapshots let you roll back at any time.
 
-The diff preview option is something that only DFE provides compared to other dynamic CPT plugins.
 
   **Export:** CPTs, taxonomies, field groups, and options pages as a single JSON bundle
 
@@ -184,7 +181,7 @@ The AI Assistant is the fastest way to go from a blank site to a structured cont
 
 ## Saved Queries & Listing Templates
 
-Build reusable [query configurations](https://wpmet.com/plugin/dynamic-field-engine/query-builder/?utm_source=org&utm_medium=readme) for posts, terms, and users visually. Then display results with a drag-and-drop listing engine. No PHP required for property grids, team directories, course catalogs, or designed archive pages.
+Build reusable [query configurations](https://wpmet.com/plugin/dynamic-field-engine/query-builder/?utm_source=org&utm_medium=readme) for posts, terms, and users visually. Then display results with a drag-and-drop listing engine. No PHP required.
 
    **Query Builder:** visual builder for WP_Query, WP_Term_Query, and WP_User_Query; stored and reused across listings, shortcodes, and components
 
@@ -289,14 +286,15 @@ Customize the WordPress post-list table for any CPT without writing code. Add so
 
 ## Dynamic blocks and widgets
 
-Standalone Gutenberg blocks and Elementor widgets for individual field output outside the listing builder. So, you can build single-page templates in Gutenberg or Elementor with per-field dynamic binding.
+Standalone Gutenberg blocks and Elementor widgets for field output outside the listing builder — build single-page templates with per-field dynamic binding.
 
 **Dynamic Field, Dynamic Image, Dynamic Link, Dynamic Meta, Dynamic Terms, Dynamic Repeater, Relation List, Template Render, Archive Title, Archive Description, Listing Grid block/widget.**
 
 
 ## Developer Tools
 
-Dynamic Fields Engine is a WordPress CPT plugin built on PHP 8.0+ with PSR-4 autoloading and a repository pattern. Register every wp custom post type, taxonomy, and field group in PHP via the registration API or drive everything over REST. Designed for theme bundling, plugin distribution, CI/CD, and test environments.
+Built on PHP 8.0+ with PSR-4 autoloading and a repository pattern. Register every post type, taxonomy, and field group in PHP via the registration API, or drive everything over REST - designed for theme bundling, CI/CD, and test environments.
+
 
   **PHP Registration API:** rdcfe_register_post_type(), rdcfe_add_local_field_group(), and related functions
 
@@ -306,10 +304,26 @@ Dynamic Fields Engine is a WordPress CPT plugin built on PHP 8.0+ with PSR-4 aut
 
   **Filters & actions:** Hooks for registration, validation, and extension
 
+## AI Assistant Access (MCP)
+
+Drive Dynamic Fields Engine from Claude Desktop, Claude Code, Cursor, VS Code or any Model Context Protocol client. Ask the AI in plain language to list, create, update or delete your post types, taxonomies, field groups and options pages — plus, with Pro, queries, listings, relations and Gutenberg template designs. Everything is off by default; nothing is exposed until an administrator turns it on, and every change is previewed before it is saved.
+
+  **Two ways in:** Built-in MCP Server at `/wp-json/rdcfe/v1/mcp` and the WordPress Abilities API (WordPress 6.9+).
+
+  **Admin-only, Application Password auth:** Only administrators can connect; the AI acts as the WordPress user it signs in with.
+
+  **Three capability switches:** Read is always on; Edit, Delete and Content Abilities widen what the AI may do, with a live count of exposed tools.
+
+  **Preview → confirm flow:** Every write runs in two calls — a diff plus a one-time 10-minute token first, applied only when the same token returns with the same arguments.
+
+  **Works with the AI clients you already use:** One-click snippets for Claude Desktop, Claude Code, Cursor, VS Code and Continue over Direct HTTP or a Node connector.
+
+  **Pro tools included:** Queries, listings, relations and Gutenberg template design — same preview-and-confirm guarantee
+
 
 ## Who Is This Dynamic CPT Plugin For?
 
-**Freelancers and agencies:** Build content models once, export as JSON, deploy to client sites. PHP Generation ships the schema inside a theme so it survives plugin deactivation. Whether you need a wp custom post type for a client portfolio, a job board, or a real estate directory, build it once, export as JSON, and deploy to any site.
+**Freelancers and agencies:** Build content models once, export as JSON, deploy to client sites. PHP Generation ships the schema inside a theme so it survives plugin deactivation.  
 
 **WordPress developers:** PSR-4 codebase, typed interfaces, REST config API, and PHP registration API support CI/CD, version control, and plugin distribution workflows.
 
@@ -320,6 +334,20 @@ Dynamic Fields Engine is a WordPress CPT plugin built on PHP 8.0+ with PSR-4 aut
 
 
 == Changelog ==
+= 1.2.4 =
+* Added: AI Assistant Access (MCP). A built-in MCP server lets Claude, Cursor, VS Code, Continue and other AI clients work with your site. No extra plugin needed.
+* Added: Settings → MCP tab with a ready-to-copy setup (command, JSON or YAML) for each AI client.
+* Added: Separate Edit, Delete and Content switches, all off by default. Only administrators can connect, signed in with an Application Password.
+* Added: AI clients can list, create, update, publish, disable and delete post types, taxonomies, field groups and options pages.
+* Added: With Content on, AI clients can work with posts and their field values (up to 25 at once), terms, options page values and revisions, move posts to the Trash and import images from a URL.
+* Added: Every change is previewed first and saved only after a one-time confirmation, valid for 10 minutes.
+* Added: WordPress Abilities API support (WordPress 6.9 or newer), so the WordPress MCP Adapter can use the same tools.
+* Improved: Scripts and unsafe HTML are removed from post titles, content, excerpts and term descriptions saved through MCP.
+* Fixed: Configurations saved before 1.2.1 with a backslash (for example a regex) could load empty.
+* Fixed: Multi-select fields could save with gaps, and a single select could save a list.
+* Fixed: Very large numbers were saved wrong in number fields.
+* Fixed: A textarea set to "new lines to <br>" could save the word "Array".
+
 = 1.2.3 =
 * Improved: Toggle fields can now be switched off when their default is On; values are saved as 1 / 0.
 * Improved: Number fields keep decimals (2.5 stays 2.5) and save an empty value instead of 0 for invalid input.
@@ -462,7 +490,7 @@ UI-built configs are stored as private `rdcfe_config` posts with JSON meta. Fiel
 
 = Does the free plugin send data to external servers? =
 
-No. The free plugin does not call external APIs. Pro **AI Assistant** calls OpenAI only when you enter an API key and run generation.
+No. The free plugin does not call external APIs. Pro **AI Assistant** calls OpenAI only when you enter an API key and run generation. The optional **AI Assistant Access (MCP)** (off by default, administrators only) does not send data anywhere by itself: it answers the AI client you connect, and that client may pass what it reads to its AI provider. The one outgoing request MCP can make is **Import image from a URL**, which downloads an image you or the AI ask for.
 
 = How do I create a custom taxonomy in WordPress? =
 
@@ -501,9 +529,23 @@ A wp custom post type is any content type you register in WordPress beyond the d
 Install Dynamic Fields Engine, create a Field Group, pick from 26+ field types, and set location rules to target the screens you want. You can add metadata in WordPress to any post type, taxonomy term, user profile, or options page. To edit metadata in WordPress later, open the same Field Group, adjust the fields, and your changes apply instantly across every matching screen.
 
 
+== External Services ==
+
+The free plugin does not connect to any third-party service on its own. The only outgoing requests are listed below.
+
+**Image import from a URL (AI Assistant Access / MCP)**
+When an administrator or the connected AI client asks to import an image from a URL, the plugin downloads that one image from the address given (public addresses only) into the Media Library. The server at that address receives the request like any other visitor's; nothing else is sent to it. This happens only while MCP and its Content switch are on.
+
+**OpenAI API (AI Assistant, Pro only)**
+With Dynamic Fields Engine Pro, the AI Assistant sends your prompt and the related schema context to https://api.openai.com to generate configurations, only when you add your own API key and run a generation. The free plugin alone never contacts OpenAI.
+Provider: OpenAI — [Terms of Use](https://openai.com/policies/terms-of-use/) · [Privacy Policy](https://openai.com/policies/privacy-policy/)
+
 
 == Privacy Policy ==
 
 Dynamic Fields Engine does not collect or transmit site data to external servers, and the plugin authors collect no personal data through the free plugin. All custom post type, taxonomy, and field data is stored in your WordPress database and follows WordPress data handling practices. For more visit our [privacy policy page.](https://wpmet.com/privacy-policy/?utm_source=org&utm_medium=readme)
 
-The only exception is the Pro AI Assistant, which sends prompts and schema context to OpenAI, and only when you provide an API key and run generation. Nothing is sent until you add your API key and click Generate. Review OpenAI's terms and privacy policy before use.
+The AI Assistant sends prompts and schema context to OpenAI only when you provide your own API key and run generation — see the External Services section above. Review OpenAI's terms and privacy policy before use.
+
+AI Assistant Access (MCP) runs inside your WordPress site, is off by default, admin-only, and acts as the WordPress user that signs in. When an administrator connects an AI client, that client can read and, within the switches allowed, change the plugin's configurations and (with the Content switch on) posts, terms, field values and options page values that its WordPress user may see. That data is then processed by the AI provider behind the client, under that provider's terms and privacy policy. With the Abilities API switch on, the same tools are also available to other plugins on the site that use the WordPress Abilities API. The plugin itself keeps no log of the AI's requests and sends nothing out except the image import described under External Services. To stop access, turn MCP off or revoke the Application Password.
+ 

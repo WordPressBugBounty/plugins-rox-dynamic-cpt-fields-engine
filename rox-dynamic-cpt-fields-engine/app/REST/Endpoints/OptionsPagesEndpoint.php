@@ -178,6 +178,35 @@ class OptionsPagesEndpoint extends RestController {
 	private const FREE_LIMIT = 1;
 
 	/**
+	 * Why a new options page cannot be created, or null when it can.
+	 *
+	 * The one place this rule lives: create_item() and the MCP create-config preview
+	 * both ask it, so they cannot drift apart.
+	 *
+	 * @return WP_Error|null
+	 */
+	public static function free_limit_error(): ?WP_Error {
+		/** This filter is documented in is_pro_active() below. */
+		if ( (bool) apply_filters( 'rdcfe_is_pro_active', false ) ) {
+			return null;
+		}
+
+		if ( ( new ConfigRepository() )->count( 'options_page' ) < self::FREE_LIMIT ) {
+			return null;
+		}
+
+		return new WP_Error(
+			'free_limit_reached',
+			sprintf(
+				/* translators: %d: free limit number */
+				__( 'Free version is limited to %d options page. Upgrade to Pro for unlimited options pages.', 'rox-dynamic-cpt-fields-engine' ),
+				self::FREE_LIMIT
+			),
+			array( 'status' => 403 )
+		);
+	}
+
+	/**
 	 * Create a new options page.
 	 *
 	 * @param WP_REST_Request $request The request object.
@@ -185,19 +214,10 @@ class OptionsPagesEndpoint extends RestController {
 	 */
 	public function create_item( WP_REST_Request $request ): WP_REST_Response|WP_Error {
 		// Check free limit (unless Pro is active).
-		if ( ! $this->is_pro_active() ) {
-			$current_count = $this->repository->count( 'options_page' );
-			if ( $current_count >= self::FREE_LIMIT ) {
-				return $this->error(
-					'free_limit_reached',
-					sprintf(
-						/* translators: %d: free limit number */
-						__( 'Free version is limited to %d options page. Upgrade to Pro for unlimited options pages.', 'rox-dynamic-cpt-fields-engine' ),
-						self::FREE_LIMIT
-					),
-					403
-				);
-			}
+		$limit = self::free_limit_error();
+
+		if ( null !== $limit ) {
+			return $this->error( $limit->get_error_code(), $limit->get_error_message(), 403 );
 		}
 
 		$body = $this->get_json_body( $request );

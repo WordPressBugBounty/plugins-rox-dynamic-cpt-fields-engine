@@ -320,7 +320,7 @@ class FieldGroupsEndpoint extends RestController {
 	 * @return WP_REST_Response
 	 */
 	public function get_field_types( WP_REST_Request $request ): WP_REST_Response {
-		$registry = \DCFE\Fields\FieldTypeRegistry::get_instance();
+		$registry = \RDCFE\Fields\FieldTypeRegistry::get_instance();
 		$types    = $registry->get_all();
 
 		$formatted = array();

@@ -17,6 +17,44 @@ namespace RDCFE\Config;
 class ConfigRepository {
 
 	/**
+	 * The slug a new configuration gets: the one in its data, otherwise one made from the title.
+	 *
+	 * Public so a preview (the MCP create-config tool) uses the very rule create() uses.
+	 *
+	 * @param string       $title Title.
+	 * @param array<mixed> $data  Configuration data.
+	 * @return string
+	 */
+	public static function slug_for( string $title, array $data ): string {
+		return (string) ( $data['slug'] ?? sanitize_title( $title ) );
+	}
+
+	/**
+	 * The data update() really saves: the saved meta_fields are kept when the new data
+	 * has none or an empty list, so an update can never drop every field by accident.
+	 *
+	 * Public so a preview (the MCP update tool) shows what update() will save.
+	 *
+	 * @param array<mixed> $existing_data Saved data.
+	 * @param array<mixed> $data          New data.
+	 * @return array<mixed>
+	 */
+	public static function keep_meta_fields( array $existing_data, array $data ): array {
+		if (
+			! empty( $existing_data['meta_fields'] )
+			&& is_array( $existing_data['meta_fields'] )
+			&& (
+				! array_key_exists( 'meta_fields', $data )
+				|| ( is_array( $data['meta_fields'] ?? null ) && empty( $data['meta_fields'] ) )
+			)
+		) {
+			$data['meta_fields'] = $existing_data['meta_fields'];
+		}
+
+		return $data;
+	}
+
+	/**
 	 * Create a new configuration.
 	 *
 	 * @param string       $config_type The config type (post_type, taxonomy, etc.).
@@ -36,7 +74,7 @@ class ConfigRepository {
 		}
 
 		// Generate slug from title if not provided in data.
-		$slug = $data['slug'] ?? sanitize_title( $title );
+		$slug = self::slug_for( $title, $data );
 
 		// Check for duplicate slug.
 		if ( $this->slug_exists( $config_type, $slug ) ) {
@@ -213,16 +251,7 @@ class ConfigRepository {
 
 		$existing_data = $this->get_config_data( $id );
 
-		if (
-			! empty( $existing_data['meta_fields'] )
-			&& is_array( $existing_data['meta_fields'] )
-			&& (
-				! array_key_exists( 'meta_fields', $data )
-				|| ( is_array( $data['meta_fields'] ?? null ) && empty( $data['meta_fields'] ) )
-			)
-		) {
-			$data['meta_fields'] = $existing_data['meta_fields'];
-		}
+		$data = self::keep_meta_fields( $existing_data, $data );
 
 		// Update post if title or status changed.
 		$post_data = array( 'ID' => $id );
@@ -435,6 +464,14 @@ class ConfigRepository {
 
 		// No unslash here — core only unslashes on the way in.
 		$data = is_string( $json ) ? json_decode( $json, true ) : $json;
+
+		// Data saved before 1.2.1 was stored without wp_slash(), so core's unslash on
+		// save stripped one level of backslashes: a regex "^\d{5}$" was stored as JSON
+		// "^\d{5}$", which is not valid JSON. Restore the backslashes that are not a JSON
+		// escape, so such a row still loads (and is saved correctly on its next update).
+		if ( ! is_array( $data ) && is_string( $json ) ) {
+			$data = json_decode( (string) preg_replace( '/\\\\(?!["\\\\\\/bfnrtu])/', '\\\\\\\\', $json ), true );
+		}
 
 		return is_array( $data ) ? $data : array();
 	}

@@ -108,7 +108,7 @@ class NumberField extends AbstractFieldType {
 
 		// No step (values from REST / import): keep what was sent.
 		if ( '' === $step ) {
-			return floor( $number ) === $number ? (int) $number : $number;
+			return floor( $number ) === $number ? self::whole( $number ) : $number;
 		}
 
 		// A decimal step or `any` keeps the fraction; a whole-number step keeps integers.
@@ -116,7 +116,18 @@ class NumberField extends AbstractFieldType {
 			return $number;
 		}
 
-		return (int) round( $number );
+		return self::whole( round( $number ) );
+	}
+
+	/**
+	 * A whole number as int, or as float when it is beyond the int range
+	 * (casting it would overflow to a wrong value).
+	 *
+	 * @param float $number Whole number.
+	 * @return int|float
+	 */
+	private static function whole( float $number ): int|float {
+		return abs( $number ) < (float) PHP_INT_MAX ? (int) $number : $number;
 	}
 
 	/**

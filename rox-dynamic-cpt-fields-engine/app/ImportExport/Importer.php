@@ -145,6 +145,16 @@ class Importer {
 	}
 
 	/**
+	 * The slug an import item is matched and saved by: its own, otherwise one made from its title.
+	 *
+	 * @param array<string, mixed> $item Import item.
+	 * @return string
+	 */
+	private static function item_slug( array $item ): string {
+		return (string) ( $item['slug'] ?? sanitize_title( (string) ( $item['title'] ?? '' ) ) );
+	}
+
+	/**
 	 * Import a single config item.
 	 *
 	 * @param string               $type The config type.
@@ -153,7 +163,7 @@ class Importer {
 	 */
 	private function import_config( string $type, array $item ): void {
 		$title  = $item['title'] ?? '';
-		$slug   = $item['slug'] ?? sanitize_title( $title );
+		$slug   = self::item_slug( $item );
 		$status = $item['status'] ?? 'publish';
 		$data   = $item['data'] ?? array();
 

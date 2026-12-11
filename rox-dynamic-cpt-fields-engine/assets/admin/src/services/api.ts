@@ -652,6 +652,48 @@ export const settingsApi = {
 };
 
 // ===========================================
+// MCP settings
+// ===========================================
+
+/** The stored switches. Mirrors `\RDCFE\Mcp\Services\McpSettings::DEFAULTS`. */
+export interface McpSwitches {
+  mcp_abilities_api_enable: boolean;
+  mcp_server_enable: boolean;
+  mcp_edit_enable: boolean;
+  mcp_delete_enable: boolean;
+  mcp_content_enable: boolean;
+}
+
+/** Tools per level. */
+export interface McpLevelCounts {
+  read: number;
+  edit: number;
+  delete: number;
+}
+
+/** Switches plus the derived, never-stored fields. Mirrors `McpSettings::for_response()`. */
+export interface McpSettings extends McpSwitches {
+  endpoint: string;
+  username: string;
+  app_passwords_url: string;
+  app_passwords_available: boolean;
+  wp_abilities_available: boolean;
+  /** Tools per level; `content` counts the tools behind the Content switch, per level. */
+  tool_counts: McpLevelCounts & { content?: McpLevelCounts };
+}
+
+interface McpSettingsEnvelope {
+  success: boolean;
+  data: McpSettings;
+}
+
+export const mcpApi = {
+  get: () => get<McpSettingsEnvelope>('mcp-settings'),
+  update: (switches: Partial<McpSwitches>) =>
+    post<McpSettingsEnvelope>('mcp-settings', switches),
+};
+
+// ===========================================
 // License (Pro)
 // ===========================================
 

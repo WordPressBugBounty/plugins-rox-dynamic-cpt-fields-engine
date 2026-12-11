@@ -196,6 +196,9 @@ final class Plugin {
 
 		// Initialize REST API.
 		$this->init_rest_api();
+
+		// Initialize the MCP module (server + Abilities API; off until an admin enables it).
+		( new Mcp\Provider() )->init();
 	}
 
 	/**

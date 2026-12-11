@@ -21,6 +21,7 @@ use RDCFE\REST\Endpoints\FieldGroupsEndpoint;
 use RDCFE\REST\Endpoints\OptionsPagesEndpoint;
 use RDCFE\REST\Endpoints\ImportExportEndpoint;
 use RDCFE\REST\Endpoints\SettingsEndpoint;
+use RDCFE\Mcp\REST\McpSettingsEndpoint;
 
 /**
  * Class RestManager
@@ -70,6 +71,9 @@ class RestManager {
 
 		// Plugin settings endpoint.
 		$this->register_endpoint( new SettingsEndpoint() );
+
+		// MCP settings endpoint.
+		$this->register_endpoint( new McpSettingsEndpoint() );
 
 		/**
 		 * Fires after RDCFE REST routes are registered.

@@ -74,7 +74,7 @@ class TextareaField extends AbstractFieldType {
 	public function sanitize( mixed $value, array $field ): string {
 		// Allow newlines but sanitize HTML.
 		if ( ! empty( $field['new_lines'] ) && 'br' === $field['new_lines'] ) {
-			return nl2br( sanitize_textarea_field( (string) $value ) );
+			return nl2br( sanitize_textarea_field( $this->scalar_string( $value ) ) );
 		}
 
 		return sanitize_textarea_field( $this->scalar_string( $value ) );

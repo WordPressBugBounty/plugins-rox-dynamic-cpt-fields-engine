@@ -95,6 +95,10 @@ class RegistrationManager {
 
 		// Handle rewrite rules flushing.
 		add_action( 'admin_init', array( $this, 'maybe_flush_rewrite_rules' ) );
+
+		// A change saved outside wp-admin (REST, MCP) leaves a pending flush;
+		// do it on the next front-end or REST request so new links work at once.
+		add_action( 'wp_loaded', array( $this, 'maybe_flush_scheduled' ) );
 	}
 
 	/**
@@ -356,6 +360,20 @@ class RegistrationManager {
 		flush_rewrite_rules();
 		delete_option( 'rdcfe_flush_rewrite_rules' );
 		$this->needs_flush = false;
+	}
+
+	/**
+	 * Outside wp-admin, flush only when a flush was scheduled (saved option),
+	 * never on every request. wp-admin keeps using maybe_flush_rewrite_rules().
+	 *
+	 * @return void
+	 */
+	public function maybe_flush_scheduled(): void {
+		if ( is_admin() || ! get_option( 'rdcfe_flush_rewrite_rules', false ) ) {
+			return;
+		}
+
+		$this->maybe_flush_rewrite_rules();
 	}
 
 	/**

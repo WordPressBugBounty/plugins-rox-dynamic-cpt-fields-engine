@@ -94,18 +94,24 @@ class SelectField extends AbstractFieldType {
 	public function sanitize( mixed $value, array $field ): string|array {
 		$choices = $this->get_field_choices( $field );
 
-		if ( is_array( $value ) ) {
-			// Multiple select.
-			return array_filter(
-				array_map( 'sanitize_text_field', $value ),
-				function ( $v ) use ( $choices ) {
-					return array_key_exists( $v, $choices );
-				}
+		if ( ! empty( $field['multiple'] ) ) {
+			// Multiple select: a list of known choices, re-indexed so no gaps are left.
+			$values = is_array( $value ) ? $value : ( '' === $this->scalar_string( $value ) ? array() : array( $value ) );
+
+			return array_values(
+				array_filter(
+					array_map( fn( $v ) => sanitize_text_field( $this->scalar_string( $v ) ), $values ),
+					static fn( $v ) => '' !== $v && array_key_exists( $v, $choices )
+				)
 			);
 		}
 
-		// Single select - validate against choices.
-		$value = sanitize_text_field( (string) $value );
+		// Single select: one value, even if an array was sent.
+		if ( is_array( $value ) ) {
+			$value = reset( $value );
+		}
+
+		$value = sanitize_text_field( $this->scalar_string( $value ) );
 
 		if ( '' !== $value && ! array_key_exists( $value, $choices ) ) {
 			return '';

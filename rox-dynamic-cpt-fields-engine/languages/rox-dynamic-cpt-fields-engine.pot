@@ -2,20 +2,21 @@
 # This file is distributed under the GPL v2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Dynamic Fields Engine 1.2.3\n"
+"Project-Id-Version: Dynamic Fields Engine 1.2.4\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/rox-dynamic-cpt-fields-engine\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-03T08:46:22+00:00\n"
+"POT-Creation-Date: 2026-12-10T12:00:59+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: rox-dynamic-cpt-fields-engine\n"
 
 #. Plugin Name of the plugin
 #: rox-dynamic-cpt-fields-engine.php
+#: app/Mcp/McpBootstrap.php:130
 msgid "Dynamic Fields Engine"
 msgstr ""
 
@@ -156,10 +157,10 @@ msgstr ""
 
 #: app/Admin/OptionsPageRegistrar.php:285
 #: app/REST/Endpoints/OptionsPagesEndpoint.php:167
-#: app/REST/Endpoints/OptionsPagesEndpoint.php:261
-#: app/REST/Endpoints/OptionsPagesEndpoint.php:300
-#: app/REST/Endpoints/OptionsPagesEndpoint.php:329
-#: app/REST/Endpoints/OptionsPagesEndpoint.php:376
+#: app/REST/Endpoints/OptionsPagesEndpoint.php:281
+#: app/REST/Endpoints/OptionsPagesEndpoint.php:320
+#: app/REST/Endpoints/OptionsPagesEndpoint.php:349
+#: app/REST/Endpoints/OptionsPagesEndpoint.php:396
 msgid "Options page not found."
 msgstr ""
 
@@ -304,27 +305,27 @@ msgstr ""
 msgid "The last known valid configuration snapshot."
 msgstr ""
 
-#: app/Config/ConfigRepository.php:33
+#: app/Config/ConfigRepository.php:71
 msgid "Invalid configuration type."
 msgstr ""
 
-#: app/Config/ConfigRepository.php:45
-#: app/Config/ConfigRepository.php:202
+#: app/Config/ConfigRepository.php:83
+#: app/Config/ConfigRepository.php:240
 msgid "A configuration with this slug already exists."
 msgstr ""
 
-#: app/Config/ConfigRepository.php:190
-#: app/Config/ConfigRepository.php:283
-#: app/Config/ConfigRepository.php:328
-#: app/Config/ConfigRepository.php:382
+#: app/Config/ConfigRepository.php:228
+#: app/Config/ConfigRepository.php:312
+#: app/Config/ConfigRepository.php:357
+#: app/Config/ConfigRepository.php:411
 msgid "Configuration not found."
 msgstr ""
 
-#: app/Config/ConfigRepository.php:296
+#: app/Config/ConfigRepository.php:325
 msgid "Failed to delete configuration."
 msgstr ""
 
-#: app/Config/ConfigRepository.php:336
+#: app/Config/ConfigRepository.php:365
 msgid "Invalid status. Must be \"publish\" or \"draft\"."
 msgstr ""
 
@@ -379,6 +380,8 @@ msgstr ""
 #: app/Fields/CPTMetaFieldsManager.php:1358
 #: app/Fields/FieldGroupManager.php:399
 #: app/Fields/FieldTypes/AbstractFieldType.php:117
+#: app/Mcp/Services/ContentFields.php:474
+#: app/Mcp/Services/ContentFields.php:498
 #, php-format
 msgid "%s is required."
 msgstr ""
@@ -387,6 +390,7 @@ msgstr ""
 #: app/Fields/CPTMetaFieldsManager.php:1375
 #: app/Fields/FieldGroupManager.php:414
 #: app/Fields/FieldTypes/UrlField.php:134
+#: app/Mcp/Services/ContentFields.php:529
 #, php-format
 msgid "%s must be a valid URL."
 msgstr ""
@@ -395,6 +399,7 @@ msgstr ""
 #: app/Fields/CPTMetaFieldsManager.php:1384
 #: app/Fields/FieldGroupManager.php:423
 #: app/Fields/FieldTypes/EmailField.php:116
+#: app/Mcp/Services/ContentFields.php:534
 #, php-format
 msgid "%s must be a valid email address."
 msgstr ""
@@ -537,19 +542,20 @@ msgid "Clear All"
 msgstr ""
 
 #. translators: %s: field label
-#: app/Fields/FieldTypes/NumberField.php:147
+#: app/Fields/FieldTypes/NumberField.php:158
+#: app/Mcp/Services/ContentFields.php:544
 #, php-format
 msgid "%s must be a number."
 msgstr ""
 
 #. translators: 1: field label, 2: min value
-#: app/Fields/FieldTypes/NumberField.php:161
+#: app/Fields/FieldTypes/NumberField.php:172
 #, php-format
 msgid "%1$s must be at least %2$s."
 msgstr ""
 
 #. translators: 1: field label, 2: max value
-#: app/Fields/FieldTypes/NumberField.php:174
+#: app/Fields/FieldTypes/NumberField.php:185
 #, php-format
 msgid "%1$s must not exceed %2$s."
 msgstr ""
@@ -634,7 +640,7 @@ msgstr ""
 msgid "Some items could not be imported. Please check the details below."
 msgstr ""
 
-#: app/ImportExport/Importer.php:229
+#: app/ImportExport/Importer.php:239
 msgid "Invalid JSON format. Please check your file and try again."
 msgstr ""
 
@@ -695,6 +701,843 @@ msgstr ""
 #: app/ImportExport/RollbackManager.php:209
 #: app/REST/Endpoints/ImportExportEndpoint.php:525
 msgid "Snapshot not found."
+msgstr ""
+
+#: app/Mcp/Abilities/AbstractAbility.php:310
+msgid "The tool failed unexpectedly."
+msgstr ""
+
+#: app/Mcp/Abilities/AbstractWriteAbility.php:129
+msgid "A signed-in user is needed to preview a change."
+msgstr ""
+
+#. translators: %s: tool name
+#: app/Mcp/Abilities/AbstractWriteAbility.php:153
+#, php-format
+msgid "Nothing was saved. The confirmation token is not valid: it was already used, it expired, or the arguments or the saved data changed since the preview. Call %s again without confirm_token to get a fresh preview."
+msgstr ""
+
+#. translators: 1: config type, 2: list of keys
+#: app/Mcp/Abilities/AbstractWriteAbility.php:204
+#, php-format
+msgid "Nothing was saved. These keys are not accepted for %1$s: %2$s. Call describe-config-type to see the accepted keys."
+msgstr ""
+
+#. translators: %s: slug
+#: app/Mcp/Abilities/AbstractWriteAbility.php:228
+#, php-format
+msgid "The slug \"%s\" is not valid. Use lowercase letters, digits, hyphens and underscores only."
+msgstr ""
+
+#. translators: 1: slug, 2: config type, 3: title, 4: id
+#: app/Mcp/Abilities/AbstractWriteAbility.php:240
+#, php-format
+msgid "The slug \"%1$s\" is already used by the %2$s \"%3$s\" (id %4$d). Every configuration needs its own slug, whatever its type. Pick another slug."
+msgstr ""
+
+#. translators: %s: slug
+#: app/Mcp/Abilities/AbstractWriteAbility.php:251
+#, php-format
+msgid "WordPress reserves the slug \"%s\" and would save it under another name. Pick another slug."
+msgstr ""
+
+#: app/Mcp/Abilities/AbstractWriteAbility.php:324
+msgid "Nothing was saved. The data is not valid:"
+msgstr ""
+
+#. translators: %s: comma separated list of config types
+#: app/Mcp/Abilities/Config/ConfigTypeInput.php:76
+#, php-format
+msgid "Unknown type. Use one of: %s."
+msgstr ""
+
+#: app/Mcp/Abilities/Config/ConfigTypeInput.php:103
+msgid "Give either id or slug."
+msgstr ""
+
+#. translators: %s: slug
+#: app/Mcp/Abilities/Config/ConfigTypeInput.php:114
+#, php-format
+msgid "No configuration with the slug \"%s\" of this type. Use list-configs to see what exists."
+msgstr ""
+
+#: app/Mcp/Abilities/Config/CreateConfig.php:40
+msgid "Create a configuration"
+msgstr ""
+
+#: app/Mcp/Abilities/Config/CreateConfig.php:107
+#: app/Mcp/Abilities/Config/CreateConfig.php:161
+#: app/Mcp/Abilities/Config/UpdateConfig.php:212
+#: app/Mcp/Abilities/Content/ContentHelpers.php:379
+#: app/Mcp/Abilities/Content/ContentHelpers.php:459
+msgid "Nothing was saved."
+msgstr ""
+
+#: app/Mcp/Abilities/Config/CreateConfig.php:124
+msgid "Nothing was saved. Give a title, or a label in data."
+msgstr ""
+
+#. translators: 1: config type, 2: slug
+#: app/Mcp/Abilities/Config/CreateConfig.php:151
+#, php-format
+msgid "Nothing was saved. A %1$s with the slug \"%2$s\" already exists. Pick another slug, or use update-config to change the existing one."
+msgstr ""
+
+#: app/Mcp/Abilities/Config/DeleteConfig.php:48
+msgid "Delete a configuration"
+msgstr ""
+
+#: app/Mcp/Abilities/Config/DescribeConfigType.php:38
+msgid "Describe a configuration type"
+msgstr ""
+
+#: app/Mcp/Abilities/Config/DescribeConfigType.php:88
+msgid "This type has no description yet."
+msgstr ""
+
+#: app/Mcp/Abilities/Config/GetConfig.php:44
+msgid "Get a configuration"
+msgstr ""
+
+#: app/Mcp/Abilities/Config/ListConfigs.php:40
+msgid "List configurations"
+msgstr ""
+
+#: app/Mcp/Abilities/Config/SetConfigStatus.php:37
+msgid "Enable or disable a configuration"
+msgstr ""
+
+#. translators: %s: status
+#: app/Mcp/Abilities/Config/SetConfigStatus.php:112
+#, php-format
+msgid "Nothing to do: it is already %s."
+msgstr ""
+
+#: app/Mcp/Abilities/Config/UpdateConfig.php:49
+msgid "Update a configuration"
+msgstr ""
+
+#: app/Mcp/Abilities/Config/UpdateConfig.php:121
+msgid "Nothing was saved. The title cannot be empty; leave title out to keep it."
+msgstr ""
+
+#: app/Mcp/Abilities/Config/UpdateConfig.php:125
+msgid "Nothing to do: give changes, title or status."
+msgstr ""
+
+#. translators: 1: config type, 2: slug
+#: app/Mcp/Abilities/Config/UpdateConfig.php:202
+#, php-format
+msgid "Nothing was saved. Another %1$s already uses the slug \"%2$s\"."
+msgstr ""
+
+#: app/Mcp/Abilities/Config/UpdateConfig.php:240
+msgid "Nothing to do: the requested values are already saved."
+msgstr ""
+
+#. translators: 1: item number, 2: post id
+#: app/Mcp/Abilities/Content/AbstractBulkPosts.php:97
+#, php-format
+msgid "items[%1$d]: post %2$d is already in this list; send each post once."
+msgstr ""
+
+#: app/Mcp/Abilities/Content/AbstractBulkPosts.php:115
+msgid "Nothing was saved; fix these items and preview again:"
+msgstr ""
+
+#. translators: 1: saved count, 2: total, 3: details
+#: app/Mcp/Abilities/Content/AbstractBulkPosts.php:194
+#, php-format
+msgid "Only %1$d of %2$d items were saved. %3$s"
+msgstr ""
+
+#. translators: %d: post id
+#: app/Mcp/Abilities/Content/ContentHelpers.php:128
+#, php-format
+msgid "No post with id %d."
+msgstr ""
+
+#. translators: 1: post id, 2: post type
+#: app/Mcp/Abilities/Content/ContentHelpers.php:136
+#, php-format
+msgid "Post %1$d is a \"%2$s\", which the content tools do not manage: only post types made with Dynamic Fields Engine, or that one of its field groups targets. Call list-posts without arguments for the list."
+msgstr ""
+
+#. translators: %d: post id
+#: app/Mcp/Abilities/Content/ContentHelpers.php:145
+#, php-format
+msgid "Post %d is in the Trash. Restore it in the WordPress admin first."
+msgstr ""
+
+#. translators: %d: term id
+#: app/Mcp/Abilities/Content/ContentHelpers.php:162
+#, php-format
+msgid "No term with id %d."
+msgstr ""
+
+#. translators: 1: taxonomy, 2: list of taxonomies
+#: app/Mcp/Abilities/Content/ContentHelpers.php:183
+#, php-format
+msgid "The term tools do not manage the taxonomy \"%1$s\". They manage: %2$s."
+msgstr ""
+
+#. translators: 1: post type, 2: list of post types
+#: app/Mcp/Abilities/Content/ContentHelpers.php:222
+#, php-format
+msgid "The content tools do not manage the post type \"%1$s\". They manage: %2$s."
+msgstr ""
+
+#. translators: 1: taxonomy, 2: post type, 3: list of taxonomies
+#: app/Mcp/Abilities/Content/ContentHelpers.php:316
+#, php-format
+msgid "\"%1$s\" is not a taxonomy of %2$s (it has: %3$s)."
+msgstr ""
+
+#. translators: %s: taxonomy
+#: app/Mcp/Abilities/Content/ContentHelpers.php:324
+#, php-format
+msgid "You may not assign terms of \"%s\"."
+msgstr ""
+
+#. translators: 1: term id, 2: taxonomy
+#: app/Mcp/Abilities/Content/ContentHelpers.php:339
+#, php-format
+msgid "No term with id %1$d in \"%2$s\"."
+msgstr ""
+
+#. translators: 1: term name, 2: taxonomy
+#: app/Mcp/Abilities/Content/ContentHelpers.php:361
+#, php-format
+msgid "The term \"%1$s\" does not exist in \"%2$s\", and you may not create terms there."
+msgstr ""
+
+#. translators: %s: field name
+#: app/Mcp/Abilities/Content/ContentHelpers.php:438
+#, php-format
+msgid "\"%s\" is not a field of this post."
+msgstr ""
+
+#. translators: 1: field name, 2: suggestion
+#: app/Mcp/Abilities/Content/ContentHelpers.php:440
+#, php-format
+msgid "\"%1$s\" is not a field of this post (did you mean \"%2$s\"?)."
+msgstr ""
+
+#. translators: %s: list of field names
+#: app/Mcp/Abilities/Content/ContentHelpers.php:461
+#, php-format
+msgid "Fields of this post: %s."
+msgstr ""
+
+#. translators: %s: post type
+#: app/Mcp/Abilities/Content/ContentHelpers.php:501
+#, php-format
+msgid "Nothing was saved. The post type \"%s\" has no featured image."
+msgstr ""
+
+#. translators: %d: attachment id
+#: app/Mcp/Abilities/Content/ContentHelpers.php:506
+#, php-format
+msgid "Nothing was saved. %d is not an image in the Media Library."
+msgstr ""
+
+#. translators: %s: post type
+#: app/Mcp/Abilities/Content/ContentHelpers.php:524
+#, php-format
+msgid "You may not publish posts of \"%s\". Use draft or pending."
+msgstr ""
+
+#. translators: %s: list of parts, e.g. "title, content" or "description"
+#: app/Mcp/Abilities/Content/ContentHelpers.php:557
+#, php-format
+msgid "Unsafe HTML (such as scripts or event handlers) is removed from: %s. The preview shows the text as it will be saved."
+msgstr ""
+
+#: app/Mcp/Abilities/Content/CreatePost.php:48
+msgid "Create a post"
+msgstr ""
+
+#. translators: %s: post type
+#: app/Mcp/Abilities/Content/CreatePost.php:123
+#, php-format
+msgid "You may not create posts of \"%s\"."
+msgstr ""
+
+#: app/Mcp/Abilities/Content/CreatePost.php:146
+msgid "Nothing was saved. The title is empty."
+msgstr ""
+
+#. translators: %s: field labels
+#: app/Mcp/Abilities/Content/CreatePost.php:181
+#, php-format
+msgid "Required fields left empty: %s. The edit screen will ask for them the next time the post is saved there."
+msgstr ""
+
+#. translators: 1: term names, 2: taxonomy
+#: app/Mcp/Abilities/Content/CreatePost.php:196
+#: app/Mcp/Abilities/Content/UpdatePost.php:251
+#, php-format
+msgid "New terms will be created in \"%2$s\": %1$s."
+msgstr ""
+
+#: app/Mcp/Abilities/Content/CreatePost.php:200
+msgid "The post is published at once and visible on the site."
+msgstr ""
+
+#. translators: 1: post id, 2: error
+#: app/Mcp/Abilities/Content/CreatePost.php:286
+#, php-format
+msgid "The post was created (id %1$d) with its fields and featured image, but its terms could not be set: %2$s"
+msgstr ""
+
+#: app/Mcp/Abilities/Content/CreatePosts.php:42
+msgid "Create several posts"
+msgstr ""
+
+#: app/Mcp/Abilities/Content/CreateTerm.php:48
+msgid "Create a term"
+msgstr ""
+
+#. translators: %s: taxonomy
+#: app/Mcp/Abilities/Content/CreateTerm.php:133
+#, php-format
+msgid "You may not add terms to \"%s\"."
+msgstr ""
+
+#: app/Mcp/Abilities/Content/CreateTerm.php:140
+msgid "Nothing was saved. The name is empty."
+msgstr ""
+
+#. translators: 1: term name, 2: term id
+#: app/Mcp/Abilities/Content/CreateTerm.php:157
+#, php-format
+msgid "Nothing was saved. A term \"%1$s\" already exists here (id %2$d). Use update-term to change it."
+msgstr ""
+
+#. translators: %s: field labels
+#: app/Mcp/Abilities/Content/CreateTerm.php:170
+#, php-format
+msgid "Required fields left empty: %s."
+msgstr ""
+
+#. translators: %s: taxonomy
+#: app/Mcp/Abilities/Content/CreateTerm.php:262
+#, php-format
+msgid "Nothing was saved. \"%s\" is not hierarchical, so its terms have no parent."
+msgstr ""
+
+#. translators: 1: term id, 2: taxonomy
+#: app/Mcp/Abilities/Content/CreateTerm.php:269
+#, php-format
+msgid "Nothing was saved. No term with id %1$d in \"%2$s\"."
+msgstr ""
+
+#: app/Mcp/Abilities/Content/CreateTerm.php:273
+msgid "Nothing was saved. A term cannot be its own parent or the parent of one of its ancestors."
+msgstr ""
+
+#: app/Mcp/Abilities/Content/GetOptions.php:56
+msgid "Get options page values"
+msgstr ""
+
+#. translators: 1: menu slug, 2: list of menu slugs
+#: app/Mcp/Abilities/Content/GetOptions.php:145
+#, php-format
+msgid "No published options page with the menu slug \"%1$s\". Options pages: %2$s."
+msgstr ""
+
+#: app/Mcp/Abilities/Content/GetOptions.php:155
+msgid "You may not change this options page."
+msgstr ""
+
+#: app/Mcp/Abilities/Content/GetPost.php:55
+msgid "Get a post"
+msgstr ""
+
+#: app/Mcp/Abilities/Content/GetPost.php:101
+msgid "You may not read this post."
+msgstr ""
+
+#: app/Mcp/Abilities/Content/GetTerm.php:55
+msgid "Get a term"
+msgstr ""
+
+#: app/Mcp/Abilities/Content/ImportMedia.php:90
+msgid "Import an image from a URL"
+msgstr ""
+
+#: app/Mcp/Abilities/Content/ImportMedia.php:148
+msgid "You may not upload files."
+msgstr ""
+
+#. translators: %d: post id
+#: app/Mcp/Abilities/Content/ImportMedia.php:161
+#, php-format
+msgid "No post %d that you may edit."
+msgstr ""
+
+#. translators: %s: error
+#: app/Mcp/Abilities/Content/ImportMedia.php:182
+#, php-format
+msgid "The address could not be reached safely: %s"
+msgstr ""
+
+#. translators: %s: content type
+#: app/Mcp/Abilities/Content/ImportMedia.php:193
+#, php-format
+msgid "The server says this is \"%s\", not a JPEG, PNG, GIF or WebP image."
+msgstr ""
+
+#. translators: 1: size, 2: limit
+#: app/Mcp/Abilities/Content/ImportMedia.php:198
+#, php-format
+msgid "The file is %1$s, larger than the %2$s limit."
+msgstr ""
+
+#. translators: %d: status code
+#: app/Mcp/Abilities/Content/ImportMedia.php:202
+#, php-format
+msgid "The server answered %d: there is no file at this address."
+msgstr ""
+
+#: app/Mcp/Abilities/Content/ImportMedia.php:204
+msgid "The server did not answer the header check, so the type and size are checked during the import."
+msgstr ""
+
+#: app/Mcp/Abilities/Content/ImportMedia.php:221
+msgid "The image is downloaded once and stored in the Media Library; its type and size are checked again from the file itself."
+msgstr ""
+
+#. translators: %s: error
+#: app/Mcp/Abilities/Content/ImportMedia.php:282
+#, php-format
+msgid "The download failed: %s"
+msgstr ""
+
+#. translators: %d: status code
+#: app/Mcp/Abilities/Content/ImportMedia.php:289
+#, php-format
+msgid "The server answered %d instead of sending the image."
+msgstr ""
+
+#: app/Mcp/Abilities/Content/ImportMedia.php:296
+msgid "The server sent an empty file."
+msgstr ""
+
+#. translators: %s: limit
+#: app/Mcp/Abilities/Content/ImportMedia.php:301
+#, php-format
+msgid "The file is larger than the %s limit."
+msgstr ""
+
+#: app/Mcp/Abilities/Content/ImportMedia.php:309
+msgid "The file is not a JPEG, PNG, GIF or WebP image."
+msgstr ""
+
+#: app/Mcp/Abilities/Content/ImportMedia.php:315
+msgid "The image could not be read."
+msgstr ""
+
+#: app/Mcp/Abilities/Content/ImportMedia.php:319
+msgid "The image has too many pixels to be processed safely."
+msgstr ""
+
+#: app/Mcp/Abilities/Content/ImportMedia.php:332
+msgid "The file did not pass WordPress's file type check."
+msgstr ""
+
+#. translators: 1: attachment id, 2: post id
+#: app/Mcp/Abilities/Content/ImportMedia.php:421
+#, php-format
+msgid "The image (id %1$d) stays attached to post %2$d: an image belongs to one post only. It can still be used on any post, for example as its featured image."
+msgstr ""
+
+#. translators: %d: attachment id
+#: app/Mcp/Abilities/Content/ImportMedia.php:433
+#, php-format
+msgid "This image was already imported (id %d), and you may not edit it."
+msgstr ""
+
+#: app/Mcp/Abilities/Content/ImportMedia.php:468
+msgid "Only a full http:// or https:// address can be imported."
+msgstr ""
+
+#: app/Mcp/Abilities/Content/ImportMedia.php:472
+msgid "Addresses with a user name or password are not imported."
+msgstr ""
+
+#: app/Mcp/Abilities/Content/ImportMedia.php:477
+msgid "This address is not allowed: it points to a private or local network, or uses a port WordPress does not fetch from."
+msgstr ""
+
+#: app/Mcp/Abilities/Content/ImportMedia.php:549
+msgid "Nothing was imported."
+msgstr ""
+
+#: app/Mcp/Abilities/Content/ListPosts.php:49
+msgid "List posts"
+msgstr ""
+
+#. translators: 1: taxonomy, 2: post type
+#: app/Mcp/Abilities/Content/ListPosts.php:167
+#, php-format
+msgid "\"%1$s\" is not a taxonomy of %2$s."
+msgstr ""
+
+#. translators: %s: taxonomy
+#: app/Mcp/Abilities/Content/ListPosts.php:175
+#, php-format
+msgid "No such term in \"%s\"."
+msgstr ""
+
+#: app/Mcp/Abilities/Content/ListRevisions.php:47
+msgid "List revisions"
+msgstr ""
+
+#: app/Mcp/Abilities/Content/ListTerms.php:48
+msgid "List terms"
+msgstr ""
+
+#: app/Mcp/Abilities/Content/RestoreRevision.php:48
+msgid "Restore a revision"
+msgstr ""
+
+#. translators: 1: revision id, 2: post id
+#: app/Mcp/Abilities/Content/RestoreRevision.php:110
+#, php-format
+msgid "%1$d is not a revision of post %2$d. Call list-revisions."
+msgstr ""
+
+#: app/Mcp/Abilities/Content/RestoreRevision.php:129
+msgid "Nothing to do: the post already has this revision's title, content and excerpt."
+msgstr ""
+
+#: app/Mcp/Abilities/Content/RestoreRevision.php:132
+msgid "Field values, terms and the featured image are not part of revisions and stay as they are."
+msgstr ""
+
+#: app/Mcp/Abilities/Content/RestoreRevision.php:135
+msgid "The post is published, so the change shows on the site at once."
+msgstr ""
+
+#: app/Mcp/Abilities/Content/RestoreRevision.php:164
+msgid "WordPress did not restore the revision."
+msgstr ""
+
+#. translators: %d: post id
+#: app/Mcp/Abilities/Content/RevisionHelpers.php:41
+#, php-format
+msgid "No post with id %d (or it is in the Trash)."
+msgstr ""
+
+#. translators: 1: post id, 2: post type
+#: app/Mcp/Abilities/Content/RevisionHelpers.php:56
+#, php-format
+msgid "Post %1$d is a \"%2$s\", which these tools do not manage."
+msgstr ""
+
+#. translators: %s: post type
+#: app/Mcp/Abilities/Content/RevisionHelpers.php:61
+#, php-format
+msgid "The post type \"%s\" does not keep revisions (it does not support them, so there is nothing to restore). Add \"revisions\" to its supports to start keeping them."
+msgstr ""
+
+#: app/Mcp/Abilities/Content/RevisionHelpers.php:65
+#: app/Mcp/Abilities/Content/UpdatePost.php:127
+msgid "You may not edit this post."
+msgstr ""
+
+#: app/Mcp/Abilities/Content/TrashPost.php:55
+msgid "Move a post to the Trash"
+msgstr ""
+
+#: app/Mcp/Abilities/Content/TrashPost.php:101
+msgid "You may not move this post to the Trash."
+msgstr ""
+
+#: app/Mcp/Abilities/Content/TrashPost.php:105
+msgid "This site has the Trash turned off (EMPTY_TRASH_DAYS is 0), so moving a post there would delete it for good. Nothing was changed; delete it in the WordPress admin if that is really wanted."
+msgstr ""
+
+#: app/Mcp/Abilities/Content/TrashPost.php:111
+msgid "This is the site's front page."
+msgstr ""
+
+#: app/Mcp/Abilities/Content/TrashPost.php:115
+msgid "This is the site's posts page."
+msgstr ""
+
+#. translators: %d: days
+#: app/Mcp/Abilities/Content/TrashPost.php:120
+#, php-format
+msgid "It can be restored from the Trash in the WordPress admin; WordPress empties the Trash after %d days."
+msgstr ""
+
+#: app/Mcp/Abilities/Content/TrashPost.php:124
+msgid "It disappears from the site at once, and links to it stop working."
+msgstr ""
+
+#: app/Mcp/Abilities/Content/TrashPost.php:150
+msgid "WordPress did not move the post to the Trash."
+msgstr ""
+
+#: app/Mcp/Abilities/Content/UpdateOptions.php:49
+msgid "Update options page values"
+msgstr ""
+
+#: app/Mcp/Abilities/Content/UpdateOptions.php:130
+msgid "Nothing to do: the options page already has these values."
+msgstr ""
+
+#: app/Mcp/Abilities/Content/UpdateOptions.php:140
+msgid "These values are site-wide: everywhere the site shows them changes at once."
+msgstr ""
+
+#: app/Mcp/Abilities/Content/UpdateOptions.php:161
+msgid "The values could not be saved."
+msgstr ""
+
+#: app/Mcp/Abilities/Content/UpdatePost.php:60
+msgid "Update a post"
+msgstr ""
+
+#: app/Mcp/Abilities/Content/UpdatePost.php:154
+msgid "Nothing was saved. The title cannot be empty."
+msgstr ""
+
+#: app/Mcp/Abilities/Content/UpdatePost.php:244
+msgid "Nothing to do: the post already has these values."
+msgstr ""
+
+#: app/Mcp/Abilities/Content/UpdatePost.php:256
+msgid "The post becomes visible on the site."
+msgstr ""
+
+#: app/Mcp/Abilities/Content/UpdatePost.php:257
+msgid "The post is no longer visible on the site."
+msgstr ""
+
+#: app/Mcp/Abilities/Content/UpdatePost.php:261
+msgid "The post's address changes; links to the old address may stop working. WordPress adds a number if the slug is taken."
+msgstr ""
+
+#. translators: %s: error
+#: app/Mcp/Abilities/Content/UpdatePost.php:324
+#, php-format
+msgid "The post, its fields and its featured image were saved, but its terms could not be set: %s"
+msgstr ""
+
+#: app/Mcp/Abilities/Content/UpdatePosts.php:42
+msgid "Update several posts"
+msgstr ""
+
+#: app/Mcp/Abilities/Content/UpdateTerm.php:54
+msgid "Update a term"
+msgstr ""
+
+#: app/Mcp/Abilities/Content/UpdateTerm.php:106
+msgid "You may not edit this term."
+msgstr ""
+
+#: app/Mcp/Abilities/Content/UpdateTerm.php:134
+msgid "Nothing was saved. The name cannot be empty."
+msgstr ""
+
+#: app/Mcp/Abilities/Content/UpdateTerm.php:181
+msgid "Nothing to do: the term already has these values."
+msgstr ""
+
+#: app/Mcp/Abilities/Content/UpdateTerm.php:187
+msgid "The term's address changes; links to the old address may stop working."
+msgstr ""
+
+#. translators: %d: number of posts
+#: app/Mcp/Abilities/Content/UpdateTerm.php:192
+#, php-format
+msgid "The new name shows on its %d post(s) at once."
+msgstr ""
+
+#: app/Mcp/Abilities/System/GetHealth.php:38
+msgid "Get plugin health"
+msgstr ""
+
+#: app/Mcp/Abilities/System/ListFieldTypes.php:39
+msgid "List field types"
+msgstr ""
+
+#. translators: %s: configuration type keys, for example "post_type, taxonomy, field_group, options_page".
+#: app/Mcp/McpBootstrap.php:132
+#, php-format
+msgid "Manage configurations of these types: %s; and, when allowed, the posts of the post types it manages."
+msgstr ""
+
+#: app/Mcp/Server/McpServer.php:170
+msgid "Sign in with an Application Password."
+msgstr ""
+
+#: app/Mcp/Server/McpServer.php:178
+msgid "This user may not use the MCP server."
+msgstr ""
+
+#: app/Mcp/Server/McpServer.php:435
+msgid "Permission denied: your WordPress user is not allowed to do this."
+msgstr ""
+
+#: app/Mcp/Server/McpServer.php:442
+msgid "The arguments could not be read."
+msgstr ""
+
+#: app/Mcp/Services/ConfigTypes.php:34
+msgid "Post type"
+msgstr ""
+
+#: app/Mcp/Services/ConfigTypes.php:38
+msgid "Taxonomy"
+msgstr ""
+
+#: app/Mcp/Services/ConfigTypes.php:42
+msgid "Field group"
+msgstr ""
+
+#: app/Mcp/Services/ConfigTypes.php:47
+msgid "Options page"
+msgstr ""
+
+#. translators: %s: field label
+#: app/Mcp/Services/ContentFields.php:491
+#, php-format
+msgid "%s takes ids (a number, or a list of numbers)."
+msgstr ""
+
+#. translators: %s: field label
+#: app/Mcp/Services/ContentFields.php:506
+#, php-format
+msgid "%s takes one id, not a list."
+msgstr ""
+
+#. translators: 1: field label, 2: maximum
+#: app/Mcp/Services/ContentFields.php:513
+#, php-format
+msgid "%1$s takes at most %2$d ids."
+msgstr ""
+
+#. translators: %s: field label
+#: app/Mcp/Services/ContentFields.php:521
+#, php-format
+msgid "%s takes a single value, not a list."
+msgstr ""
+
+#. translators: %s: field label
+#: app/Mcp/Services/ContentFields.php:539
+#, php-format
+msgid "%s must be a date as YYYY-MM-DD."
+msgstr ""
+
+#. translators: %s: field label
+#: app/Mcp/Services/ContentFields.php:562
+#, php-format
+msgid "%s: this value has the wrong shape for the field type."
+msgstr ""
+
+#. translators: 1: field label, 2: value, 3: value it would be saved as
+#: app/Mcp/Services/ContentFields.php:574
+#, php-format
+msgid "%1$s would save %2$s as %3$s: the field takes whole numbers only (its step is 1). Send a whole number, or change the field's step first."
+msgstr ""
+
+#. translators: 1: field label, 2: ids, 3: what they must be
+#: app/Mcp/Services/ContentFields.php:590
+#, php-format
+msgid "%1$s: these ids are not accepted: %2$s. Each must be %3$s."
+msgstr ""
+
+#. translators: 1: field label, 2: field type
+#: app/Mcp/Services/ContentFields.php:606
+#, php-format
+msgid "%1$s: part or all of this value is not accepted by a %2$s field (for example a choice that does not exist, or an id that is not an image in the Media Library). Check the field with list-posts or get-post."
+msgstr ""
+
+#. translators: %s: field label
+#: app/Mcp/Services/ContentFields.php:647
+#, php-format
+msgid "%s takes a list of rows, each an object of sub-field values: [ { \"sub_field\": value } ]."
+msgstr ""
+
+#. translators: %s: field label
+#: app/Mcp/Services/ContentFields.php:649
+#, php-format
+msgid "%s takes an object of sub-field values: { \"sub_field\": value }."
+msgstr ""
+
+#. translators: %s: where
+#: app/Mcp/Services/ContentFields.php:669
+#, php-format
+msgid "%s: must be an object of sub-field values."
+msgstr ""
+
+#. translators: 1: where, 2: sub-field name, 3: list of sub-fields
+#: app/Mcp/Services/ContentFields.php:678
+#, php-format
+msgid "%1$s: \"%2$s\" is not a sub-field (sub-fields: %3$s)."
+msgstr ""
+
+#. translators: 1: where, 2: sub-field name, 3: suggestion
+#: app/Mcp/Services/ContentFields.php:680
+#, php-format
+msgid "%1$s: \"%2$s\" is not a sub-field (did you mean \"%3$s\"?)."
+msgstr ""
+
+#. translators: 1: field label, 2: minimum
+#: app/Mcp/Services/ContentFields.php:706
+#, php-format
+msgid "%1$s needs at least %2$d rows."
+msgstr ""
+
+#. translators: 1: field label, 2: maximum
+#: app/Mcp/Services/ContentFields.php:711
+#, php-format
+msgid "%1$s takes at most %2$d rows."
+msgstr ""
+
+#. translators: %s: field label
+#: app/Mcp/Services/ContentFields.php:723
+#, php-format
+msgid "%s needs the Pro plugin, which is not active."
+msgstr ""
+
+#: app/Mcp/Services/ContentFields.php:807
+msgid "an image in the Media Library (import-media can add one)"
+msgstr ""
+
+#: app/Mcp/Services/ContentFields.php:809
+msgid "a file in the Media Library, of an allowed type"
+msgstr ""
+
+#. translators: %s: post types
+#: app/Mcp/Services/ContentFields.php:812
+#, php-format
+msgid "a post of: %s"
+msgstr ""
+
+#. translators: %s: roles
+#: app/Mcp/Services/ContentFields.php:816
+msgid "an existing user"
+msgstr ""
+
+#. translators: %s: roles
+#: app/Mcp/Services/ContentFields.php:816
+#, php-format
+msgid "a user with one of the roles: %s"
+msgstr ""
+
+#. translators: %s: taxonomy
+#: app/Mcp/Services/ContentFields.php:819
+#, php-format
+msgid "a term of the taxonomy \"%s\""
+msgstr ""
+
+#: app/Mcp/Services/ContentFields.php:822
+msgid "a valid id"
 msgstr ""
 
 #: app/Registration/PostTypeRegistrar.php:31
@@ -846,13 +1689,13 @@ msgid "%s updated."
 msgstr ""
 
 #. translators: %s: post type slug
-#: app/Registration/RegistrationManager.php:207
+#: app/Registration/RegistrationManager.php:211
 #, php-format
 msgid "Post type \"%s\" failed validation and could not be registered."
 msgstr ""
 
 #. translators: %s: taxonomy slug
-#: app/Registration/RegistrationManager.php:267
+#: app/Registration/RegistrationManager.php:271
 #, php-format
 msgid "Taxonomy \"%s\" failed validation and could not be registered."
 msgstr ""
@@ -948,8 +1791,8 @@ msgstr ""
 
 #: app/REST/Endpoints/FieldGroupsEndpoint.php:212
 #: app/REST/Endpoints/FieldGroupsEndpoint.php:251
-#: app/REST/Endpoints/OptionsPagesEndpoint.php:217
-#: app/REST/Endpoints/OptionsPagesEndpoint.php:272
+#: app/REST/Endpoints/OptionsPagesEndpoint.php:237
+#: app/REST/Endpoints/OptionsPagesEndpoint.php:292
 #: app/REST/Endpoints/PostTypesEndpoint.php:218
 #: app/REST/Endpoints/PostTypesEndpoint.php:279
 #: app/REST/Endpoints/TaxonomiesEndpoint.php:195
@@ -997,13 +1840,13 @@ msgid "The import data (from export)."
 msgstr ""
 
 #. translators: %d: free limit number
-#: app/REST/Endpoints/OptionsPagesEndpoint.php:195
-#: app/REST/Endpoints/OptionsPagesEndpoint.php:340
+#: app/REST/Endpoints/OptionsPagesEndpoint.php:202
+#: app/REST/Endpoints/OptionsPagesEndpoint.php:360
 #, php-format
 msgid "Free version is limited to %d options page. Upgrade to Pro for unlimited options pages."
 msgstr ""
 
-#: app/REST/Endpoints/OptionsPagesEndpoint.php:386
+#: app/REST/Endpoints/OptionsPagesEndpoint.php:406
 msgid "Invalid status value. Must be publish or draft."
 msgstr ""
 
@@ -1359,10 +2202,6 @@ msgid "Post Status"
 msgstr ""
 
 #: assets/build/main.js
-msgid "Taxonomy"
-msgstr ""
-
-#: assets/build/main.js
 msgid "Term"
 msgstr ""
 
@@ -1416,6 +2255,30 @@ msgstr ""
 
 #: assets/build/main.js
 msgid "is not equal to"
+msgstr ""
+
+#: assets/build/main.js
+msgid "claude_desktop_config.json (macOS: ~/Library/Application Support/Claude/, Windows: %APPDATA%\\Claude\\)"
+msgstr ""
+
+#: assets/build/main.js
+msgid ".mcp.json in your project, or ~/.claude.json"
+msgstr ""
+
+#: assets/build/main.js
+msgid ".mcp.json at your workspace root (shared), or ~/.copilot/mcp-config.json (just for you)"
+msgstr ""
+
+#: assets/build/main.js
+msgid "a new file .continue/mcpServers/rox-dynamic-fields.yaml (to use ~/.continue/config.yaml instead, copy only the mcpServers part)"
+msgstr ""
+
+#: assets/build/main.js
+msgid "Other"
+msgstr ""
+
+#: assets/build/main.js
+msgid "your client's MCP configuration file"
 msgstr ""
 
 #: assets/build/main.js
@@ -1532,6 +2395,18 @@ msgstr ""
 
 #: assets/build/main.js
 msgid "Unlock %s with Pro"
+msgstr ""
+
+#: assets/build/main.js
+msgid "Describe what you want — e.g. \"Real estate website with properties (price, bedrooms, bathrooms, gallery), agents, property types and cities. Properties should be linked to agents.\""
+msgstr ""
+
+#: assets/build/main.js
+msgid "Describe the change — e.g. \"Add a garage field (yes/no) to Properties\" or \"Rename the price field to sale_price\"."
+msgstr ""
+
+#: assets/build/main.js
+msgid "Optional — describe what needs fixing (e.g. \"the slug uses a reserved word\"). Paste the broken or partial JSON into the Schema editor on the right, then Generate."
 msgstr ""
 
 #: assets/build/main.js
@@ -2371,14 +3246,14 @@ msgid "Auto (%d)"
 msgstr ""
 
 #: assets/build/main.js
+msgid "repeat(%s, minmax(0, 1fr))"
+msgstr ""
+
+#: assets/build/main.js
 msgid "%d column"
 msgid_plural "%d columns"
 msgstr[0] ""
 msgstr[1] ""
-
-#: assets/build/main.js
-msgid "repeat(%s, minmax(0, 1fr))"
-msgstr ""
 
 #: assets/build/main.js
 msgid "Posts (post)"
@@ -2593,12 +3468,6 @@ msgid "AI suggested %s — not applied, left blank. Pick real ones in the inspec
 msgstr ""
 
 #: assets/build/main.js
-msgid "AI applied %d component to the canvas."
-msgid_plural "AI applied %d components to the canvas."
-msgstr[0] ""
-msgstr[1] ""
-
-#: assets/build/main.js
 msgid "AI title applied — no components were returned."
 msgstr ""
 
@@ -2735,6 +3604,12 @@ msgid "Edits autosave to the form. Hit"
 msgstr ""
 
 #: assets/build/main.js
+msgid "AI applied %d component to the canvas."
+msgid_plural "AI applied %d components to the canvas."
+msgstr[0] ""
+msgstr[1] ""
+
+#: assets/build/main.js
 msgid "Card"
 msgstr ""
 
@@ -2797,12 +3672,6 @@ msgstr ""
 #: assets/build/main.js
 msgid "Canvas"
 msgstr ""
-
-#: assets/build/main.js
-msgid "%d component"
-msgid_plural "%d components"
-msgstr[0] ""
-msgstr[1] ""
 
 #: assets/build/main.js
 msgid "template #%d"
@@ -2973,6 +3842,12 @@ msgid "users • 3 components"
 msgstr ""
 
 #: assets/build/main.js
+msgid "%d component"
+msgid_plural "%d components"
+msgstr[0] ""
+msgstr[1] ""
+
+#: assets/build/main.js
 msgid "Default (after content)"
 msgstr ""
 
@@ -3129,18 +4004,6 @@ msgid "e.g., Product Details, Event Information"
 msgstr ""
 
 #: assets/build/main.js
-msgid "%d field"
-msgid_plural "%d fields"
-msgstr[0] ""
-msgstr[1] ""
-
-#: assets/build/main.js
-msgid "%d tab"
-msgid_plural "%d tabs"
-msgstr[0] ""
-msgstr[1] ""
-
-#: assets/build/main.js
 msgid "Basic Settings"
 msgstr ""
 
@@ -3263,6 +4126,18 @@ msgstr ""
 #: assets/build/main.js
 msgid "shows/hides fields based on values"
 msgstr ""
+
+#: assets/build/main.js
+msgid "%d field"
+msgid_plural "%d fields"
+msgstr[0] ""
+msgstr[1] ""
+
+#: assets/build/main.js
+msgid "%d tab"
+msgid_plural "%d tabs"
+msgstr[0] ""
+msgstr[1] ""
 
 #: assets/build/main.js
 msgid "Are you sure you want to delete this metabox? This action cannot be undone."
@@ -5037,12 +5912,6 @@ msgid "Failed to save relation."
 msgstr ""
 
 #: assets/build/main.js
-msgid "This relation has %s attached pair."
-msgid_plural "This relation has %s attached pairs."
-msgstr[0] ""
-msgstr[1] ""
-
-#: assets/build/main.js
 msgid "Click OK to delete the definition AND all attached pairs."
 msgstr ""
 
@@ -5471,6 +6340,12 @@ msgid "them — duplicate instead."
 msgstr ""
 
 #: assets/build/main.js
+msgid "This relation has %s attached pair."
+msgid_plural "This relation has %s attached pairs."
+msgstr[0] ""
+msgstr[1] ""
+
+#: assets/build/main.js
 msgid "Are you sure you want to delete this relation definition? This cannot be undone."
 msgstr ""
 
@@ -5535,14 +6410,20 @@ msgid "One-way"
 msgstr ""
 
 #: assets/build/main.js
-msgid "Showing %1$d of %2$d relation"
-msgid_plural "Showing %1$d of %2$d relations"
+msgid "Connect post types to each other — agents to properties, courses to modules, products to authors."
+msgstr ""
+
+#: assets/build/main.js
+msgid "This relation has %d attached pair.\n"\n"\n"\n"Click OK to delete the definition AND all attached pairs.\n"\n"Click Cancel to delete just the definition (orphans the pair rows)."
+msgid_plural "This relation has %d attached pairs.\n"\n"\n"\n"Click OK to delete the definition AND all attached pairs.\n"\n"Click Cancel to delete just the definition (orphans the pair rows)."
 msgstr[0] ""
 msgstr[1] ""
 
 #: assets/build/main.js
-msgid "Connect post types to each other — agents to properties, courses to modules, products to authors."
-msgstr ""
+msgid "Showing %1$d of %2$d relation"
+msgid_plural "Showing %1$d of %2$d relations"
+msgstr[0] ""
+msgstr[1] ""
 
 #: assets/build/main.js
 msgid "Basic plugin settings"
@@ -5554,6 +6435,14 @@ msgstr ""
 
 #: assets/build/main.js
 msgid "OpenAI integration"
+msgstr ""
+
+#: assets/build/main.js
+msgid "MCP"
+msgstr ""
+
+#: assets/build/main.js
+msgid "Connect AI clients"
 msgstr ""
 
 #: assets/build/main.js
@@ -6577,12 +7466,6 @@ msgid "— Any (no specific field group) —"
 msgstr ""
 
 #: assets/build/main.js
-msgid "%1$s — %2$d field"
-msgid_plural "%1$s — %2$d fields"
-msgstr[0] ""
-msgstr[1] ""
-
-#: assets/build/main.js
 msgid "Field Groups"
 msgstr ""
 
@@ -6621,6 +7504,12 @@ msgstr ""
 #: assets/build/main.js
 msgid "AI Summary"
 msgstr ""
+
+#: assets/build/main.js
+msgid "%1$s — %2$d field"
+msgid_plural "%1$s — %2$d fields"
+msgstr[0] ""
+msgstr[1] ""
 
 #: assets/build/main.js
 msgid "Create New"
@@ -6759,24 +7648,6 @@ msgid "Import preview"
 msgstr ""
 
 #: assets/build/main.js
-msgid "%d new"
-msgid_plural "%d new"
-msgstr[0] ""
-msgstr[1] ""
-
-#: assets/build/main.js
-msgid "%d update"
-msgid_plural "%d updates"
-msgstr[0] ""
-msgstr[1] ""
-
-#: assets/build/main.js
-msgid "%d unchanged"
-msgid_plural "%d unchanged"
-msgstr[0] ""
-msgstr[1] ""
-
-#: assets/build/main.js
 msgid "Create rollback snapshot before import"
 msgstr ""
 
@@ -6797,12 +7668,6 @@ msgid "Title: “%1$s” → “%2$s”"
 msgstr ""
 
 #: assets/build/main.js
-msgid "%d field change"
-msgid_plural "%d field changes"
-msgstr[0] ""
-msgstr[1] ""
-
-#: assets/build/main.js
 msgid " (list truncated)"
 msgstr ""
 
@@ -6821,6 +7686,30 @@ msgstr ""
 #: assets/build/main.js
 msgid "After"
 msgstr ""
+
+#: assets/build/main.js
+msgid "%d new"
+msgid_plural "%d new"
+msgstr[0] ""
+msgstr[1] ""
+
+#: assets/build/main.js
+msgid "%d update"
+msgid_plural "%d updates"
+msgstr[0] ""
+msgstr[1] ""
+
+#: assets/build/main.js
+msgid "%d unchanged"
+msgid_plural "%d unchanged"
+msgstr[0] ""
+msgstr[1] ""
+
+#: assets/build/main.js
+msgid "%d field change"
+msgid_plural "%d field changes"
+msgstr[0] ""
+msgstr[1] ""
 
 #: assets/build/main.js
 msgid "Could not load snapshots"
@@ -7010,6 +7899,10 @@ msgstr ""
 
 #: assets/build/main.js
 msgid "Auto-refresh is paused. Click Refresh in the toolbar to render the current configuration."
+msgstr ""
+
+#: assets/build/main.js
+msgid "Click any component on the canvas to edit it. Drag to reorder. Links are disabled inside the builder."
 msgstr ""
 
 #: assets/build/main.js
@@ -7513,10 +8406,6 @@ msgid "Data source"
 msgstr ""
 
 #: assets/build/main.js
-msgid "Post type"
-msgstr ""
-
-#: assets/build/main.js
 msgid "— Select post type —"
 msgstr ""
 
@@ -7538,6 +8427,66 @@ msgstr ""
 
 #: assets/build/main.js
 msgid "Edit in Elementor"
+msgstr ""
+
+#: assets/build/main.js
+msgid "Application Passwords are not available on this site (they usually need HTTPS). AI clients cannot sign in until they are."
+msgstr ""
+
+#: assets/build/main.js
+msgid "AI Client"
+msgstr ""
+
+#: assets/build/main.js
+msgid "Connection method"
+msgstr ""
+
+#: assets/build/main.js
+msgid "Direct HTTP"
+msgstr ""
+
+#: assets/build/main.js
+msgid "Node connector"
+msgstr ""
+
+#: assets/build/main.js
+msgid "%s starts local programs from its config file and cannot call a remote MCP URL there, so it connects through the Node connector. Node.js is required."
+msgstr ""
+
+#: assets/build/main.js
+msgid "Create an Application Password for your user."
+msgstr ""
+
+#: assets/build/main.js
+msgid "Open Application Passwords"
+msgstr ""
+
+#: assets/build/main.js
+msgid "Run this command in your terminal, or use the config below instead:"
+msgstr ""
+
+#: assets/build/main.js
+msgid "Add this to %s:"
+msgstr ""
+
+#: assets/build/main.js
+msgid "Replace the base64 part with your username and Application Password joined by a colon and base64-encoded, then restart your AI client. On macOS or Linux: echo -n \"%s:%s\" | base64. On Windows (PowerShell): [Convert]::ToBase64String([Text.Encoding]::UTF8.GetBytes(\"%s:%s\"))"
+msgstr ""
+
+#: assets/build/main.js
+msgid "Replace %s with the Application Password you created, then restart your AI client."
+msgstr ""
+
+#: assets/build/main.js
+msgid "The Authorization header is Basic plus the base64 of username:application-password. No Node.js is needed."
+msgstr ""
+
+#: assets/build/main.js
+msgid "WP_API_URL is this site’s MCP endpoint. WP_API_USERNAME is the WordPress user the AI acts as. WP_API_PASSWORD is that user’s Application Password, not the login password. Node.js is required."
+msgstr ""
+
+#: assets/build/main.js
+msgid "Copy to clipboard"
 msgstr ""
 
 #: assets/build/main.js
@@ -7753,12 +8702,6 @@ msgid "Add First Field"
 msgstr ""
 
 #: assets/build/main.js
-msgid "%1$d field • %2$d expanded"
-msgid_plural "%1$d fields • %2$d expanded"
-msgstr[0] ""
-msgstr[1] ""
-
-#: assets/build/main.js
 msgid "Untitled Field"
 msgstr ""
 
@@ -7773,12 +8716,6 @@ msgstr ""
 #: assets/build/main.js
 msgid "Conditional Logic: %s"
 msgstr ""
-
-#: assets/build/main.js
-msgid "%d rule"
-msgid_plural "%d rules"
-msgstr[0] ""
-msgstr[1] ""
 
 #: assets/build/main.js
 msgid "Duplicate field"
@@ -7955,12 +8892,6 @@ msgstr ""
 #: assets/build/main.js
 msgid "Allow multiple"
 msgstr ""
-
-#: assets/build/main.js
-msgid "%d option configured"
-msgid_plural "%d options configured"
-msgstr[0] ""
-msgstr[1] ""
 
 #: assets/build/main.js
 msgid "No sub-fields added yet"
@@ -8243,6 +9174,24 @@ msgid "Done"
 msgstr ""
 
 #: assets/build/main.js
+msgid "%1$d field • %2$d expanded"
+msgid_plural "%1$d fields • %2$d expanded"
+msgstr[0] ""
+msgstr[1] ""
+
+#: assets/build/main.js
+msgid "%d rule"
+msgid_plural "%d rules"
+msgstr[0] ""
+msgstr[1] ""
+
+#: assets/build/main.js
+msgid "%d option configured"
+msgid_plural "%d options configured"
+msgstr[0] ""
+msgstr[1] ""
+
+#: assets/build/main.js
 msgid "Published"
 msgstr ""
 
@@ -8283,24 +9232,8 @@ msgid "%1$s is not \"%2$s\""
 msgstr ""
 
 #: assets/build/main.js
-msgctxt "location rules: all must match"
-msgid "AND"
-msgstr ""
-
-#: assets/build/main.js
 msgid "Group %d: %s"
 msgstr ""
-
-#: assets/build/main.js
-msgctxt "location rules: any group may match"
-msgid "OR"
-msgstr ""
-
-#: assets/build/main.js
-msgid "%d group"
-msgid_plural "%d groups"
-msgstr[0] ""
-msgstr[1] ""
 
 #: assets/build/main.js
 msgid "Show this field group if"
@@ -8345,6 +9278,22 @@ msgstr ""
 #: assets/build/main.js
 msgid "OR groups allow you to show field groups when any group of rules matches"
 msgstr ""
+
+#: assets/build/main.js
+msgctxt "location rules: all must match"
+msgid "AND"
+msgstr ""
+
+#: assets/build/main.js
+msgctxt "location rules: any group may match"
+msgid "OR"
+msgstr ""
+
+#: assets/build/main.js
+msgid "%d group"
+msgid_plural "%d groups"
+msgstr[0] ""
+msgstr[1] ""
 
 #: assets/build/main.js
 msgid "Include / Exclude"
@@ -8516,10 +9465,6 @@ msgstr ""
 
 #: assets/build/main.js
 msgid "Loading relations..."
-msgstr ""
-
-#: assets/build/main.js
-msgid "Copy to clipboard"
 msgstr ""
 
 #: assets/build/main.js
@@ -8727,12 +9672,6 @@ msgid "Select a meta key..."
 msgstr ""
 
 #: assets/build/main.js
-msgid "%d row"
-msgid_plural "%d rows"
-msgstr[0] ""
-msgstr[1] ""
-
-#: assets/build/main.js
 msgid "Field-aware:"
 msgstr ""
 
@@ -8787,6 +9726,12 @@ msgstr ""
 #: assets/build/main.js
 msgid "Add Meta Rule"
 msgstr ""
+
+#: assets/build/main.js
+msgid "%d row"
+msgid_plural "%d rows"
+msgstr[0] ""
+msgstr[1] ""
 
 #: assets/build/main.js
 msgid "Last Modified"
@@ -8961,18 +9906,18 @@ msgid "%s total"
 msgstr ""
 
 #: assets/build/main.js
-msgid "Showing %s row"
-msgid_plural "Showing %s rows"
-msgstr[0] ""
-msgstr[1] ""
-
-#: assets/build/main.js
 msgid "Click"
 msgstr ""
 
 #: assets/build/main.js
 msgid "to test your query against the live database."
 msgstr ""
+
+#: assets/build/main.js
+msgid "Showing %s row"
+msgid_plural "Showing %s rows"
+msgstr[0] ""
+msgstr[1] ""
 
 #: assets/build/main.js
 msgid "JSON Configuration"
@@ -9985,11 +10930,165 @@ msgid "Maybe Later"
 msgstr ""
 
 #: assets/build/main.js
+msgid "Could not load the MCP settings."
+msgstr ""
+
+#: assets/build/main.js
+msgid "Try again"
+msgstr ""
+
+#: assets/build/main.js
+msgid "MCP settings saved"
+msgstr ""
+
+#: assets/build/main.js
+msgid "Failed to save MCP settings"
+msgstr ""
+
+#: assets/build/main.js
+msgid "WordPress Abilities API"
+msgstr ""
+
+#: assets/build/main.js
+msgid "Registers this plugin’s tools with WordPress itself. Any tool on this site that reads the Abilities API, such as the WordPress MCP Adapter or another MCP plugin, can then find and run them."
+msgstr ""
+
+#: assets/build/main.js
+msgid "Enable Abilities API"
+msgstr ""
+
+#: assets/build/main.js
+msgid "Tools appear in the site’s ability list. Every call still checks the signed-in user and the limits below."
+msgstr ""
+
+#: assets/build/main.js
+msgid "Requires WordPress 6.9 or newer. This site does not have the Abilities API, so the switch is disabled."
+msgstr ""
+
+#: assets/build/main.js
+msgid "Built-in MCP Server"
+msgstr ""
+
+#: assets/build/main.js
+msgid "A dedicated endpoint for AI clients such as Claude, Cursor and VS Code. No extra plugin needed. It works on its own, whether or not the Abilities API is on."
+msgstr ""
+
+#: assets/build/main.js
+msgid "Enable MCP Server"
+msgstr ""
+
+#: assets/build/main.js
+msgid "Lets AI clients connect to this site over the Model Context Protocol."
+msgstr ""
+
+#: assets/build/main.js
+msgid "Endpoint URL"
+msgstr ""
+
+#: assets/build/main.js
+msgid "What AI may do"
+msgstr ""
+
+#: assets/build/main.js
+msgid "Applies to the Abilities API and the MCP server alike. Read access is always included. AI always acts as the WordPress user it signs in with."
+msgstr ""
+
+#: assets/build/main.js
+msgid "Turn on the Abilities API or the MCP server first. While both are off, nothing is exposed."
+msgstr ""
+
+#: assets/build/main.js
+msgid "Enable Edit Abilities"
+msgstr ""
+
+#: assets/build/main.js
+msgid "Also create and update post types, taxonomies, field groups and options pages (and, with Pro, queries, listings and relations). With Content on, also add and change posts."
+msgstr ""
+
+#: assets/build/main.js
+msgid "Enable Delete Abilities"
+msgstr ""
+
+#: assets/build/main.js
+msgid "Also delete post types, taxonomies, field groups and options pages (and, with Pro, queries, listings and relations). The deleted configuration is returned so it can be created again. With Content on, also move posts to the Trash."
+msgstr ""
+
+#: assets/build/main.js
+msgid "No delete tools are available yet, so this switch has no effect."
+msgstr ""
+
+#: assets/build/main.js
+msgid "Enable Content Abilities"
+msgstr ""
+
+#: assets/build/main.js
+msgid "Also work with the content itself: posts and their field values (for post types made with this plugin, and posts or pages its field groups apply to), terms and their fields, options page values, images imported from a public URL, revisions, and (with Pro) relation pairs. Reading needs only this switch; adding and changing also needs Edit; moving posts to the Trash also needs Delete. Posts and terms are never deleted for good."
+msgstr ""
+
+#: assets/build/main.js
+msgid "Preview first."
+msgstr ""
+
+#: assets/build/main.js
+msgid "Edit and delete tools never save on the first call. They return a preview and a one-time confirmation code, and the change is applied only when the AI client sends that code back with the same data."
+msgstr ""
+
+#: assets/build/main.js
+msgid "%d read"
+msgstr ""
+
+#: assets/build/main.js
+msgid "%d edit"
+msgstr ""
+
+#: assets/build/main.js
+msgid "%d delete"
+msgstr ""
+
+#: assets/build/main.js
+msgid "Connect Your AI Client"
+msgstr ""
+
+#: assets/build/main.js
+msgid "Save your changes first, then follow these steps on the computer where your AI client runs."
+msgstr ""
+
+#: assets/build/main.js
+msgid "Enable delete abilities?"
+msgstr ""
+
+#: assets/build/main.js
+msgid "AI clients will be able to permanently delete post types, taxonomies, field groups and options pages (and, with Pro, queries, listings and relations). Posts and saved values stay in the database but become unreachable from the admin. Export a backup first."
+msgstr ""
+
+#: assets/build/main.js
+msgid "Enable"
+msgstr ""
+
+#: assets/build/main.js
+msgid "tool will be exposed"
+msgid_plural "tools will be exposed"
+msgstr[0] ""
+msgstr[1] ""
+
+#: assets/build/main.js
 msgid "No components from this preset are available right now. Make sure the Pro plugin is active."
 msgstr ""
 
 #: assets/build/main.js
 msgid "Quick-start presets"
+msgstr ""
+
+#: assets/build/main.js
+msgid "Replace current layout?"
+msgstr ""
+
+#: assets/build/main.js
+msgid "Applying the"
+msgstr ""
+
+#: assets/build/main.js
+msgid "Replace layout"
 msgstr ""
 
 #: assets/build/main.js
@@ -10005,22 +11104,10 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: assets/build/main.js
-msgid "Replace current layout?"
-msgstr ""
-
-#: assets/build/main.js
-msgid "Applying the"
-msgstr ""
-
-#: assets/build/main.js
 msgid "preset removes every component on the canvas and drops in %s new one. You can undo this with"
 msgid_plural "preset removes every component on the canvas and drops in %s new ones. You can undo this with"
 msgstr[0] ""
 msgstr[1] ""
-
-#: assets/build/main.js
-msgid "Replace layout"
-msgstr ""
 
 #: assets/build/main.js
 msgid "Blog Card"
@@ -10215,12 +11302,6 @@ msgid " · "
 msgstr ""
 
 #: assets/build/main.js
-msgid "%s field"
-msgid_plural "%s fields"
-msgstr[0] ""
-msgstr[1] ""
-
-#: assets/build/main.js
 msgid "Add field"
 msgstr ""
 
@@ -10251,6 +11332,12 @@ msgstr ""
 #: assets/build/main.js
 msgid "CSS Class"
 msgstr ""
+
+#: assets/build/main.js
+msgid "%s field"
+msgid_plural "%s fields"
+msgstr[0] ""
+msgstr[1] ""
 
 #: assets/build/main.js
 msgid "Thumbnail (150×150)"
