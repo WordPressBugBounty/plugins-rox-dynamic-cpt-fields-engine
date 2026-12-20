@@ -92,7 +92,7 @@ class TaxonomyMetaFieldsManager {
 	 * @return void
 	 */
 	public function register_taxonomy_hooks(): void {
-		foreach ( $this->taxonomy_meta_fields as $taxonomy => $config ) {
+		foreach ( array_keys( $this->taxonomy_meta_fields ) as $taxonomy ) {
 			// Add form fields (new term).
 			add_action( "{$taxonomy}_add_form_fields", array( $this, 'render_add_form_fields' ), 10, 1 );
 
@@ -104,9 +104,6 @@ class TaxonomyMetaFieldsManager {
 
 			// Save term meta on edit.
 			add_action( "edited_{$taxonomy}", array( $this, 'save_term_meta' ), 10, 2 );
-
-			// Register meta for REST API.
-			$this->register_term_meta_for_rest( $taxonomy, $config['meta_fields'] );
 		}
 	}
 
@@ -263,9 +260,10 @@ class TaxonomyMetaFieldsManager {
 		$registry = FieldTypeRegistry::get_instance();
 
 		foreach ( $meta_fields as $field ) {
-			// Skip layout markers (tab/accordion/endpoint) AND display-only
-			// field types (html) — neither has a term meta key to write.
-			if ( ! $registry->is_field_storable( $field ) ) {
+			// Skip layout markers (tab/accordion/endpoint), display-only
+			// field types (html) and fields whose type is missing (Pro
+			// field with Pro off) — the last keep their saved value.
+			if ( ! $registry->can_save_field( $field ) ) {
 				continue;
 			}
 
@@ -300,7 +298,6 @@ class TaxonomyMetaFieldsManager {
 	private function parse_field_layout( array $meta_fields ): array {
 		$layout = array(
 			'type'     => 'simple',
-			'tab_type' => 'horizontal',
 			'sections' => array(),
 		);
 
@@ -312,7 +309,6 @@ class TaxonomyMetaFieldsManager {
 
 		$has_tabs       = false;
 		$has_accordions = false;
-		$first_tab      = null;
 
 		foreach ( $meta_fields as $field ) {
 			$object_type = $field['object_type'] ?? 'field';
@@ -333,10 +329,6 @@ class TaxonomyMetaFieldsManager {
 						'fields' => array(),
 					);
 
-					if ( null === $first_tab ) {
-						$first_tab          = $field;
-						$layout['tab_type'] = ( 'vertical' === ( $field['layout'] ?? 'horizontal' ) ) ? 'vertical' : 'horizontal';
-					}
 					break;
 
 				case 'accordion':
@@ -419,7 +411,6 @@ class TaxonomyMetaFieldsManager {
 	 */
 	private function render_layout( array $layout, int $term_id, string $context, string $taxonomy ): void {
 		$sections  = $layout['sections'] ?? array();
-		$tab_type  = $layout['tab_type'] ?? 'horizontal';
 		$unique_id = 'rdcfe_tax_' . $taxonomy . '_' . $context;
 
 		if ( empty( $sections ) ) {
@@ -444,7 +435,7 @@ class TaxonomyMetaFieldsManager {
 			return;
 		}
 
-		$this->render_section_blocks( $sections, $tab_type, $unique_id, $term_id, $context );
+		$this->render_section_blocks( $sections, $unique_id, $term_id, $context );
 	}
 
 	/**
@@ -460,13 +451,12 @@ class TaxonomyMetaFieldsManager {
 	 * so multiple strips/lists on the same screen never collide.
 	 *
 	 * @param array<int, array<string, mixed>> $sections   Parsed sections in document order.
-	 * @param string                           $tab_type   'horizontal'|'vertical' (applies to tab blocks only).
 	 * @param string                           $unique_id  DOM-safe ID prefix.
 	 * @param int                              $term_id    The term ID.
 	 * @param string                           $context    The form context.
 	 * @return void
 	 */
-	private function render_section_blocks( array $sections, string $tab_type, string $unique_id, int $term_id, string $context ): void {
+	private function render_section_blocks( array $sections, string $unique_id, int $term_id, string $context ): void {
 		$count       = count( $sections );
 		$index       = 0;
 		$block_index = 0;
@@ -488,7 +478,7 @@ class TaxonomyMetaFieldsManager {
 					$run[] = $sections[ $index ];
 					++$index;
 				}
-				$this->render_tabs_block( $run, $tab_type, $unique_id . '_b' . $block_index, $term_id, $context );
+				$this->render_tabs_block( $run, 'vertical' === ( $run[0]['tab']['layout'] ?? 'horizontal' ) ? 'vertical' : 'horizontal', $unique_id . '_b' . $block_index, $term_id, $context );
 			} elseif ( 'accordion' === $section_type ) {
 				$run = array();
 				while ( $index < $count && 'accordion' === ( $sections[ $index ]['type'] ?? '' ) ) {
@@ -720,6 +710,13 @@ class TaxonomyMetaFieldsManager {
 		$object_type = $field['object_type'] ?? 'field';
 
 		if ( 'field' !== $object_type ) {
+			return;
+		}
+
+		// Type not registered (Pro field with Pro off): no input, so the
+		// saved value cannot be overwritten on save.
+		if ( FieldTypeRegistry::get_instance()->is_field_type_missing( $field ) ) {
+			FieldTypeRegistry::get_instance()->render_missing_type_notice( $field, 'row' === $render_mode ? 'row' : 'div' );
 			return;
 		}
 
@@ -1287,8 +1284,9 @@ class TaxonomyMetaFieldsManager {
 			// Layout markers and display-only fields don't accept input —
 			// skip them so we don't accidentally write `null` over a real
 			// field's stored value (or worse, delete a meta key that
-			// shares a name with the marker).
-			if ( ! $registry->is_field_storable( $field ) ) {
+			// shares a name with the marker). Fields whose type is missing
+			// (Pro field with Pro off) are skipped too and keep their value.
+			if ( ! $registry->can_save_field( $field ) ) {
 				continue;
 			}
 
@@ -1349,63 +1347,6 @@ class TaxonomyMetaFieldsManager {
 
 		// Unknown/unregistered type — safe fallback.
 		return sanitize_text_field( is_array( $value ) ? '' : (string) $value );
-	}
-
-	/**
-	 * Register term meta for REST API.
-	 *
-	 * @param string                       $taxonomy The taxonomy slug.
-	 * @param array<array<string, mixed>>  $meta_fields The meta fields.
-	 * @return void
-	 */
-	private function register_term_meta_for_rest( string $taxonomy, array $meta_fields ): void {
-		$registry = FieldTypeRegistry::get_instance();
-
-		foreach ( $meta_fields as $field ) {
-			// Don't register termmeta for layout markers or display-only
-			// fields — they have no storage backing.
-			if ( ! $registry->is_field_storable( $field ) ) {
-				continue;
-			}
-
-			$field_name   = $field['name'] ?? '';
-			$show_in_rest = $field['show_in_rest'] ?? false;
-			$meta_type    = $this->get_rest_type( $field['type'] ?? 'text', $field );
-
-			if ( empty( $field_name ) ) {
-				continue;
-			}
-
-			register_term_meta(
-				$taxonomy,
-				$field_name,
-				array(
-					'type'          => $meta_type,
-					'single'        => true,
-					'show_in_rest'  => MetaRegistration::normalize_show_in_rest( $show_in_rest, $meta_type ),
-					'auth_callback' => fn() => current_user_can( 'edit_terms' ),
-				)
-			);
-		}
-	}
-
-	/**
-	 * Get REST API type for a field type.
-	 *
-	 * @param string              $field_type The field type.
-	 * @param array<string,mixed> $field      The full field configuration.
-	 * @return string
-	 */
-	private function get_rest_type( string $field_type, array $field = array() ): string {
-		return match ( $field_type ) {
-			'number'   => 'number',
-			'toggle'   => 'boolean',
-			'checkbox' => 'array',
-			// Image stores CSV when `multiple` is on, otherwise an int.
-			'image'    => ! empty( $field['multiple'] ) ? 'string' : 'integer',
-			'file'     => 'integer',
-			default    => 'string',
-		};
 	}
 
 	/* Note: Styles moved to assets/css/rdcfe-taxonomy-layout.css and assets/css/rdcfe-fields.css */

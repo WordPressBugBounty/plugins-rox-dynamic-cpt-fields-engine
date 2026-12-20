@@ -19,8 +19,6 @@ class RollbackManager {
 
 	private const OPTION_KEY = 'rdcfe_import_snapshots';
 
-	private const EXPORTABLE_TYPES = array( 'post_type', 'taxonomy', 'field_group', 'options_page' );
-
 	/**
 	 * Default and hard caps for retention count.
 	 */
@@ -123,9 +121,9 @@ class RollbackManager {
 	 *
 	 * @param string      $label    User-visible label.
 	 * @param string|null $source   Optional source hint (filename, etc.).
-	 * @return string Snapshot ID.
+	 * @return string|WP_Error Snapshot ID, or an error when it could not be stored.
 	 */
-	public function push_snapshot( string $label, ?string $source = null ): string {
+	public function push_snapshot( string $label, ?string $source = null ): string|WP_Error {
 		$store = $this->get_store();
 
 		$export = $this->exporter->export( array(), array() );
@@ -145,6 +143,16 @@ class RollbackManager {
 		$store['snapshots'] = array_slice( $store['snapshots'], 0, $store['retention'] );
 
 		$this->save_store( $store );
+
+		// A database that refuses a packet this big fails without a word. Never let an
+		// import or a user go on believing there is a snapshot.
+		if ( null === $this->get_snapshot( $id ) ) {
+			return new WP_Error(
+				'snapshot_not_saved',
+				__( 'The snapshot could not be saved, so nothing was changed. Keep fewer snapshots and try again.', 'rox-dynamic-cpt-fields-engine' ),
+				array( 'status' => 500 )
+			);
+		}
 
 		return $id;
 	}
@@ -211,10 +219,18 @@ class RollbackManager {
 			);
 		}
 
-		$export = $snap['export'];
-		$keys   = $this->snapshot_slug_index( $export );
+		$export = Importer::with_own_slugs( $snap['export'] );
 
-		foreach ( self::EXPORTABLE_TYPES as $type ) {
+		// Check first: a snapshot that cannot be imported must not delete anything.
+		$check = $this->importer->import( $export, true );
+		if ( empty( $check['success'] ) ) {
+			return $check;
+		}
+
+		$types = self::covered_types( $export );
+		$keys  = $this->snapshot_slug_index( $export, $types );
+
+		foreach ( $types as $type ) {
 			$keep = $keys[ $type ] ?? array();
 			$all  = $this->repository->get_all( $type, 'all' );
 			foreach ( $all as $row ) {
@@ -236,17 +252,33 @@ class RollbackManager {
 	}
 
 	/**
+	 * The types a snapshot holds, so the only ones a restore may delete from.
+	 *
+	 * Snapshots made before queries, listings and relations were exported say nothing
+	 * about them. Those must stay as they are.
+	 *
+	 * @param array<string, mixed> $export Export root.
+	 * @return array<int, string>
+	 */
+	private static function covered_types( array $export ): array {
+		$covered = is_array( $export['types'] ?? null ) ? $export['types'] : Exporter::CORE_TYPES;
+
+		return array_values( array_intersect( Exporter::types(), $covered ) );
+	}
+
+	/**
 	 * Build slug index keyed by config type.
 	 *
 	 * @param array<string, mixed> $export Export root.
+	 * @param array<int, string>   $types  Types to index.
 	 * @return array<string, array<int, string>>
 	 */
-	private function snapshot_slug_index( array $export ): array {
+	private function snapshot_slug_index( array $export, array $types ): array {
 		$out   = array();
 		$conf  = $export['configs'] ?? array();
 		$conf  = is_array( $conf ) ? $conf : array();
 
-		foreach ( self::EXPORTABLE_TYPES as $type ) {
+		foreach ( $types as $type ) {
 			$out[ $type ] = array();
 			if ( ! isset( $conf[ $type ] ) || ! is_array( $conf[ $type ] ) ) {
 				continue;
@@ -257,10 +289,7 @@ class RollbackManager {
 					continue;
 				}
 
-				$slug = (string) ( $item['slug'] ?? '' );
-				if ( '' === $slug && is_array( $item['data'] ?? null ) ) {
-					$slug = (string) ( $item['data']['slug'] ?? '' );
-				}
+				$slug = Importer::item_slug( $item );
 
 				if ( '' !== $slug ) {
 					$out[ $type ][] = $slug;

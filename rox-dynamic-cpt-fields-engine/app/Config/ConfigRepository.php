@@ -9,6 +9,8 @@ declare(strict_types=1);
 
 namespace RDCFE\Config;
 
+use RDCFE\Admin\OptionsPageStorage;
+
 /**
  * Class ConfigRepository
  *
@@ -30,8 +32,25 @@ class ConfigRepository {
 	}
 
 	/**
+	 * The slug a stored configuration has: the one in its data, which the post type
+	 * and taxonomy are registered with, otherwise its post_name.
+	 *
+	 * Every type is stored in one WordPress post type, where post_name is unique. So
+	 * when a post type and a query share a slug, the second one is stored as "slug-2".
+	 * That name is only WordPress's; the slug itself is unique per type.
+	 *
+	 * @param array<string, mixed> $config Configuration: `data` and `slug` (post_name).
+	 * @return string
+	 */
+	public static function registered_slug( array $config ): string {
+		$slug = is_array( $config['data'] ?? null ) && is_scalar( $config['data']['slug'] ?? null ) ? (string) $config['data']['slug'] : '';
+
+		return '' !== $slug ? $slug : (string) ( $config['slug'] ?? '' );
+	}
+
+	/**
 	 * The data update() really saves: the saved meta_fields are kept when the new data
-	 * has none or an empty list, so an update can never drop every field by accident.
+	 * does not mention them. An empty list is an answer: the last field was removed.
 	 *
 	 * Public so a preview (the MCP update tool) shows what update() will save.
 	 *
@@ -43,10 +62,7 @@ class ConfigRepository {
 		if (
 			! empty( $existing_data['meta_fields'] )
 			&& is_array( $existing_data['meta_fields'] )
-			&& (
-				! array_key_exists( 'meta_fields', $data )
-				|| ( is_array( $data['meta_fields'] ?? null ) && empty( $data['meta_fields'] ) )
-			)
+			&& ! array_key_exists( 'meta_fields', $data )
 		) {
 			$data['meta_fields'] = $existing_data['meta_fields'];
 		}
@@ -155,12 +171,24 @@ class ConfigRepository {
 				'post_status' => array( 'publish', 'draft' ),
 			)
 		);
+		$named = empty( $posts ) ? null : $this->format_config( $posts[0] );
 
-		if ( empty( $posts ) ) {
-			return null;
+		if ( null !== $named && $slug === $named['slug'] ) {
+			return $named;
 		}
 
-		return $this->format_config( $posts[0] );
+		// Not stored under its own slug, see registered_slug().
+		$configs = $this->get_all( $config_type );
+		foreach ( $configs as $config ) {
+			if ( $slug === $config['slug'] ) {
+				return $config;
+			}
+		}
+
+		// Two with one slug (possible up to 1.2.4) can only be told apart by their stored name.
+		$is_shared = null !== $named && count( array_keys( array_column( $configs, 'slug' ), $named['slug'], true ) ) > 1;
+
+		return $is_shared ? $named : null;
 	}
 
 	/**
@@ -233,7 +261,7 @@ class ConfigRepository {
 		$config_type = get_post_meta( $id, ConfigPostType::META_CONFIG_TYPE, true );
 
 		// Check slug uniqueness if slug is being changed.
-		if ( isset( $data['slug'] ) && $data['slug'] !== $post->post_name ) {
+		if ( isset( $data['slug'] ) && $data['slug'] !== $this->format_config( $post )['slug'] ) {
 			if ( $this->slug_exists( $config_type, $data['slug'], $id ) ) {
 				return new \WP_Error(
 					'duplicate_slug',
@@ -277,6 +305,16 @@ class ConfigRepository {
 			if ( is_wp_error( $result ) ) {
 				return $result;
 			}
+		}
+
+		// Saved values of an options page are stored under its menu slug.
+		if ( 'options_page' === $config_type ) {
+			// A page copied by an earlier version shares the slug and the values.
+			$shared = array_filter(
+				$this->get_all( 'options_page' ),
+				static fn( array $page ): bool => $id !== $page['id'] && ( $page['data']['menu_slug'] ?? '' ) === ( $existing_data['menu_slug'] ?? '' )
+			);
+			OptionsPageStorage::move( $existing_data, $data, array() !== $shared );
 		}
 
 		// Update config data (preserve Unicode characters like Bengali, Arabic, etc.).
@@ -430,23 +468,13 @@ class ConfigRepository {
 	 * @return bool True if slug exists.
 	 */
 	public function slug_exists( string $config_type, string $slug, ?int $exclude_id = null ): bool {
-		$args = array(
-			'post_type'   => ConfigPostType::POST_TYPE,
-			'name'        => $slug,
-			'meta_key'    => ConfigPostType::META_CONFIG_TYPE,
-			'meta_value'  => $config_type,
-			'numberposts' => 1,
-			'post_status' => array( 'publish', 'draft' ),
-			'fields'      => 'ids',
-		);
-
-		if ( $exclude_id ) {
-			$args['post__not_in'] = array( $exclude_id );
+		foreach ( $this->get_all( $config_type ) as $config ) {
+			if ( $slug === $config['slug'] && $config['id'] !== $exclude_id ) {
+				return true;
+			}
 		}
 
-		$posts = get_posts( $args );
-
-		return ! empty( $posts );
+		return false;
 	}
 
 	/**
@@ -488,7 +516,12 @@ class ConfigRepository {
 		return array(
 			'id'             => $post->ID,
 			'title'          => $post->post_title,
-			'slug'           => $post->post_name,
+			'slug'           => self::registered_slug(
+				array(
+					'slug' => $post->post_name,
+					'data' => $data,
+				)
+			),
 			'status'         => $post->post_status,
 			'config_type'    => get_post_meta( $post->ID, ConfigPostType::META_CONFIG_TYPE, true ),
 			'data'           => is_array( $data ) ? $data : array(),

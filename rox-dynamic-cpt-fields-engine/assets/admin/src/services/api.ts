@@ -110,7 +110,23 @@ interface ApiError {
     errors?: Array<{ field?: string; path?: string; message: string; code?: string }>;
     valid?: boolean;
     warnings?: Array<{ path?: string; message: string; code: string }>;
+    details?: { pair_count?: number };
   };
+}
+
+/**
+ * REST returned HTTP 409 with code relation_pairs_exist — a relation
+ * deleted without purge left pairs under the slug being created. The
+ * person chooses: reconnect them (`keep`) or delete them (`delete`).
+ */
+export class RelationPairsExistError extends Error {
+  readonly pairCount: number;
+
+  constructor(message: string, pairCount: number) {
+    super(message);
+    this.name = 'RelationPairsExistError';
+    this.pairCount = pairCount;
+  }
 }
 
 /**
@@ -239,6 +255,10 @@ async function apiRequest<T>(
           typeof error.message === 'string' && error.message ? error.message : message,
           warnings
         );
+      }
+
+      if (error.code === 'relation_pairs_exist') {
+        throw new RelationPairsExistError(message, Number(error?.data?.details?.pair_count) || 0);
       }
 
       throw new Error(message);
@@ -496,6 +516,9 @@ export interface ExportData {
     taxonomy?: Array<Record<string, unknown>>;
     field_group?: Array<Record<string, unknown>>;
     options_page?: Array<Record<string, unknown>>;
+    relation?: Array<Record<string, unknown>>;
+    query?: Array<Record<string, unknown>>;
+    listing?: Array<Record<string, unknown>>;
   };
   summary: {
     total: number;
@@ -611,6 +634,19 @@ export interface ImportResolutionPayload {
   new_slug?: string;
 }
 
+/** A Repeater / Group value that looks damaged (Pro: Tools → Repair text). */
+export interface TextRepairItem {
+  type: 'post' | 'term' | 'user' | 'options';
+  id: number;
+  key: string;
+  fingerprint: string;
+  title: string;
+  edit_url: string;
+  field: string;
+  unreadable: boolean;
+  changes: Array<{ label: string; before: string; after: string }>;
+}
+
 export interface SnapshotListEntry {
   id: string;
   created_at: string;
@@ -638,7 +674,12 @@ export interface PluginSettings {
   auto_flush_rewrite: boolean;
   clean_uninstall: boolean;
   debug_mode: boolean;
+  /** Pro "Currency" format. */
+  currency_symbol: string;
+  currency_position: CurrencyPosition;
 }
+
+export type CurrencyPosition = 'before' | 'before_space' | 'after' | 'after_space';
 
 interface SettingsEnvelope {
   success: boolean;
@@ -906,7 +947,7 @@ export interface QueryPreviewContext {
 
 /** Meta keys harvested from one CPT config or one Metabox (field group). */
 export interface MetaKeyGroup {
-  source: 'post_type' | 'field_group';
+  source: 'post_type' | 'taxonomy' | 'field_group';
   id: number;
   label: string;
   keys: string[];
@@ -1085,6 +1126,31 @@ export interface ListingCardStyle {
   hover_lift: boolean;
   border_radius: boolean;
   image_hover_zoom: boolean;
+  /*
+   * Values (Card Appearance → Fine-tune). All optional: empty / missing
+   * keeps the stylesheet default. Each is applied only while its toggle
+   * above is on. Rendered by Pro `CardStyle` (includes/Listings/CardStyle.php).
+   */
+  /** Whole card links to the row's permalink (opt-in). */
+  clickable?: boolean;
+  clickable_new_tab?: boolean;
+  /** 1-4 px tokens, e.g. "12px" or "16px 16px 0px 0px". Needs `border_radius`. */
+  radius_value?: string;
+  bg_color?: string;
+  /** Needs `border`. */
+  border_color?: string;
+  /** px. Needs `border`. */
+  border_width?: string;
+  /** px, side + bottom padding. Needs `padding`. */
+  padding_value?: string;
+  /** px, space between components. */
+  gap?: string;
+  /** '' = lift. Needs `hover_lift`. */
+  hover_effect?: '' | 'lift' | 'shadow' | 'border';
+  /** Needs `hover_lift`. */
+  hover_border_color?: string;
+  /** '' = small. Needs `shadow`. */
+  shadow_size?: '' | 'sm' | 'md' | 'lg';
 }
 
 export const DEFAULT_CARD_STYLE: ListingCardStyle = {
@@ -1136,7 +1202,9 @@ export interface ListingConfigData {
   relation_direction?: 'from' | 'to';
   /** For grid — anchor object id, numeric or `{{macro}}` string. Empty falls back to the queried object. */
   relation_anchor?: string;
-  /** For grid — page size for relation_children pagination (0 = unlimited). */
+  /** For grid — items per page (1–100); 0 = the saved query's number, or all items of a relation. */
+  items_per_page?: number;
+  /** Older name of `items_per_page`, only read by grids without a saved query. */
   posts_per_page?: number;
   /** For grid — number of CSS columns (1–6) on desktop. */
   columns?: number;
@@ -1434,8 +1502,13 @@ export const relationsApi = {
   getAll: (status: 'all' | 'publish' | 'draft' = 'all') =>
     get<RelationConfig[]>(`relations?status=${encodeURIComponent(status)}`),
   get: (id: number) => get<RelationConfig>(`relations/${id}`),
-  create: (data: { title: string; data: RelationConfigData; status?: 'publish' | 'draft' }) =>
-    post<RelationConfig>('relations', data),
+  create: (data: {
+    title: string;
+    data: RelationConfigData;
+    status?: 'publish' | 'draft';
+    /** What to do with pairs a deleted relation left under this slug. */
+    existing_pairs?: 'keep' | 'delete';
+  }) => post<RelationConfig>('relations', data),
   update: (
     id: number,
     data: { title?: string; data: RelationConfigData; status?: 'publish' | 'draft' }
@@ -1504,6 +1577,14 @@ export const toolsApi = {
     snapshot_label?: string;
     snapshot_source?: string;
   }) => post<ImportResult>('tools/import-apply', payload),
+
+  /** Pro — Repeater / Group texts that lost their special characters. */
+  scanTextRepair: (skip = 0) =>
+    get<{ items: TextRepairItem[]; more: boolean }>(`tools/text-repair${skip > 0 ? `?skip=${skip}` : ''}`),
+
+  /** Pro — repair the picked texts. */
+  applyTextRepair: (items: Array<Pick<TextRepairItem, 'type' | 'id' | 'key' | 'fingerprint'>>) =>
+    post<{ repaired: number; skipped: number }>('tools/text-repair', { items }),
 
   /** Pro — list rollback snapshots + retention. */
   listSnapshots: () => get<SnapshotsListResponse>('tools/snapshots'),
@@ -1606,6 +1687,8 @@ export interface AISchemaPayload {
   listings: Array<Record<string, unknown>>;
   /** Pro only — empty array on Free sites. */
   relations: Array<Record<string, unknown>>;
+  /** Pro only — `{ post_type, posts: [{ title, … }] }` per post type. */
+  sample_posts?: Array<Record<string, unknown>>;
 }
 
 export interface AIGenerateResponse {

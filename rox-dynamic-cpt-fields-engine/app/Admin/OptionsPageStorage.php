@@ -197,23 +197,60 @@ class OptionsPageStorage {
 				if ( $location['id'] <= 0 ) {
 					return false;
 				}
-				return false !== update_post_meta( $location['id'], $key, wp_slash( $values ) );
+				return self::write_meta( 'post', $location['id'], $key, $values );
 
 			case 'user':
 				if ( $location['id'] <= 0 ) {
 					return false;
 				}
-				return false !== update_user_meta( $location['id'], $key, wp_slash( $values ) );
+				return self::write_meta( 'user', $location['id'], $key, $values );
 
 			case 'term':
 				if ( $location['id'] <= 0 ) {
 					return false;
 				}
-				return false !== update_term_meta( $location['id'], $key, wp_slash( $values ) );
+				return self::write_meta( 'term', $location['id'], $key, $values );
 
 			case 'option':
 			default:
 				return self::write_option( $key, $values, (bool) ( $page_config['autoload'] ?? false ) );
+		}
+	}
+
+	/**
+	 * Write post, user or term meta. WordPress answers false for a failure and also
+	 * when the value was already saved, which is not one.
+	 *
+	 * @param string               $type   `post`, `user` or `term`.
+	 * @param int                  $id     Object ID.
+	 * @param string               $key    Meta key.
+	 * @param array<string, mixed> $values Values.
+	 * @return bool
+	 */
+	private static function write_meta( string $type, int $id, string $key, array $values ): bool {
+		return false !== update_metadata( $type, $id, $key, wp_slash( $values ) )
+			|| get_metadata( $type, $id, $key, true ) === $values;
+	}
+
+	/**
+	 * Take the saved values along when a page gets another menu slug. Values that are
+	 * already saved under the new slug are left alone.
+	 *
+	 * @param array<string, mixed> $old_config Options page `data` before the change.
+	 * @param array<string, mixed> $new_config Options page `data` after it.
+	 * @param bool                 $keep_old   Copy instead: another page still reads them.
+	 * @return void
+	 */
+	public static function move( array $old_config, array $new_config, bool $keep_old = false ): void {
+		$old = (string) ( $old_config['menu_slug'] ?? '' );
+		$new = (string) ( $new_config['menu_slug'] ?? '' );
+		if ( '' === $old || '' === $new || $old === $new ) {
+			return;
+		}
+
+		$values = self::read( $old, $old_config );
+		if ( array() !== $values && array() === self::read( $new, $new_config ) && self::write( $new, $new_config, $values ) && ! $keep_old ) {
+			self::delete( $old, $old_config );
 		}
 	}
 

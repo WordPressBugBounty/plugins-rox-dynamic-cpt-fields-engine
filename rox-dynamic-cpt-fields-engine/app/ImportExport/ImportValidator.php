@@ -58,6 +58,13 @@ class ImportValidator {
 	private array $valid_items = array();
 
 	/**
+	 * The import file being checked.
+	 *
+	 * @var array<string, mixed>
+	 */
+	private array $import_data = array();
+
+	/**
 	 * Constructor.
 	 */
 	public function __construct() {
@@ -73,6 +80,7 @@ class ImportValidator {
 	 */
 	public function validate( array $data ): bool {
 		$this->reset();
+		$this->import_data = $data;
 
 		// Validate structure.
 		if ( ! $this->validate_structure( $data ) ) {
@@ -163,9 +171,21 @@ class ImportValidator {
 	 * @return void
 	 */
 	private function validate_config_type( string $type, array $items ): void {
-		$exportable_types = array( 'post_type', 'taxonomy', 'field_group', 'options_page' );
+		if ( ! in_array( $type, Exporter::types(), true ) ) {
+			// A type this plugin knows but nothing here can handle, so a Pro one.
+			if ( in_array( $type, ConfigPostType::CONFIG_TYPES, true ) ) {
+				$this->add_warning(
+					'pro_type',
+					sprintf(
+						/* translators: 1: number of items, 2: config type, for example "listing" */
+						__( '%1$d item(s) of the type "%2$s" need an active, up-to-date Dynamic Fields Engine Pro and will be skipped.', 'rox-dynamic-cpt-fields-engine' ),
+						count( $items ),
+						$type
+					)
+				);
+				return;
+			}
 
-		if ( ! in_array( $type, $exportable_types, true ) ) {
 			$this->add_warning(
 				'unknown_type',
 				sprintf(
@@ -209,7 +229,7 @@ class ImportValidator {
 		}
 
 		// Validate slug format.
-		$slug = $item['slug'] ?? sanitize_title( $item['title'] ?? '' );
+		$slug = Importer::item_slug( $item );
 		if ( ! preg_match( '/^[a-z0-9_-]+$/', $slug ) ) {
 			$this->add_error(
 				'invalid_slug',
@@ -243,6 +263,17 @@ class ImportValidator {
 		// Validate config data based on type.
 		$data = $item['data'] ?? array();
 		$validation_result = $this->validate_config_data( $type, $data );
+
+		/**
+		 * Filters the check of one import item. An error stops the whole import, a
+		 * warning is only shown.
+		 *
+		 * @param array{valid: bool, errors: array<string>, warnings: array<string>} $validation_result Result.
+		 * @param string               $type        The config type.
+		 * @param array<string, mixed> $item        The item from the file.
+		 * @param array<string, mixed> $import_data The whole import file.
+		 */
+		$validation_result = (array) apply_filters( 'rdcfe_validate_import_item', $validation_result, $type, $item, $this->import_data );
 
 		if ( ! $validation_result['valid'] ) {
 			foreach ( $validation_result['errors'] as $error ) {

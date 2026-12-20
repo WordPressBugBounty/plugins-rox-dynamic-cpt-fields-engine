@@ -438,7 +438,7 @@ class ConfigSchema {
 				),
 				'fields'                => array(
 					'type'        => 'array<object>',
-					'description' => 'The fields. Each item needs a type (see list-field-types), a name (the meta key) and a label. Common keys: id, name, label, type, description, placeholder, default_value, required, field_width, show_in_rest, conditional_logic, options (choice fields), return_format. Further keys depend on the field type.',
+					'description' => 'The fields. Each item needs a type (see list-field-types), a name (the meta key) and a label. Common keys: id, name, label, type, description, placeholder, default_value, required, field_width, show_in_rest (true makes the saved values public at /wp-json for posts anyone can read; leave it out unless asked), conditional_logic, options (choice fields), return_format. Further keys depend on the field type.',
 				),
 				'position'              => array(
 					'type'        => 'string',

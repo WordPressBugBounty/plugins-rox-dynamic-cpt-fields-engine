@@ -44,9 +44,10 @@
 	max-width: 100%;
 }
 
-/* Block Editor specific overrides */
+/* Block Editor specific overrides. Meta boxes sit outside the editor
+   iframe; an `.editor-styles-wrapper` selector here makes WordPress copy
+   this file into the iframe and log a warning. */
 .block-editor .rdcfe-cpt-meta-fields,
-.editor-styles-wrapper .rdcfe-cpt-meta-fields,
 .is-mode-visual .rdcfe-cpt-meta-fields,
 .edit-post-meta-boxes-area .rdcfe-cpt-meta-fields {
 	padding: 20px;

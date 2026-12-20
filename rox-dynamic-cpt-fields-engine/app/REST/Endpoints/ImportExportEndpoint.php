@@ -214,9 +214,8 @@ class ImportExportEndpoint extends RestController {
 		$ids   = $body['ids'] ?? array();
 
 		// Validate types.
-		$valid_types = array( 'post_type', 'taxonomy', 'field_group', 'options_page' );
 		if ( ! empty( $types ) ) {
-			$types = array_intersect( $types, $valid_types );
+			$types = array_intersect( $types, Exporter::types() );
 		}
 
 		// Export data.
@@ -391,7 +390,10 @@ class ImportExportEndpoint extends RestController {
 				? sanitize_text_field( $body['snapshot_source'] )
 				: null;
 
-			$rollback->push_snapshot( $label, $source );
+			$snapshot = $rollback->push_snapshot( $label, $source );
+			if ( is_wp_error( $snapshot ) ) {
+				return $snapshot;
+			}
 		}
 
 		if ( ! empty( $resolutions ) ) {
@@ -462,6 +464,10 @@ class ImportExportEndpoint extends RestController {
 
 		$rollback = new RollbackManager();
 		$id       = $rollback->push_snapshot( $label, $src );
+
+		if ( is_wp_error( $id ) ) {
+			return $id;
+		}
 
 		return $this->success(
 			array(
@@ -582,7 +588,7 @@ class ImportExportEndpoint extends RestController {
 				'type'        => 'array',
 				'items'       => array(
 					'type' => 'string',
-					'enum' => array( 'post_type', 'taxonomy', 'field_group', 'options_page' ),
+					'enum' => Exporter::types(),
 				),
 				'default'     => array(),
 			),

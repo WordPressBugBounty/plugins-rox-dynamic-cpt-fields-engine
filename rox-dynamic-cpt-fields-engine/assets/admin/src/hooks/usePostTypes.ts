@@ -1,7 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { QUERY_REPEATER_FIELDS_KEY } from './useQueries';
 import { postTypesApi, PostTypeConfig } from '../services/api';
-import { coerceMetaFieldsArray, transformMetaFieldsForApi } from '../lib/meta-field-api';
+import { coerceMetaFieldsArray, settingsNotInForm, transformMetaFieldsForApi } from '../lib/meta-field-api';
 
 export const POST_TYPES_QUERY_KEY = ['post-types'];
 
@@ -145,6 +145,24 @@ export interface ConditionalLogic {
 }
 
 /**
+ * One id per field. Fields made by AI, MCP or PHP may have none, and the
+ * editor finds a field, and its saved version, by id.
+ */
+function resolveFieldIds(fields: Array<Record<string, unknown>>): string[] {
+  const own = fields.map((f) => (f.id as string) || (f.key as string) || '');
+  const used = new Set(own.filter(Boolean));
+
+  return own.map((id, index) => {
+    if (id) return id;
+    const base = `field_${(fields[index].name as string) || index}`;
+    let next = base;
+    for (let n = 2; used.has(next); n++) next = `${base}_${n}`;
+    used.add(next);
+    return next;
+  });
+}
+
+/**
  * Helper function to normalize meta fields from API response.
  * Ensures options are always in array format (converts choices object if needed).
  * Excludes UI-only properties like _bulkOptionsText and _expanded.
@@ -155,7 +173,9 @@ export function normalizeMetaFields(fields: unknown): MetaField[] {
     return [];
   }
 
-  return fieldList.map((field: unknown) => {
+  const ids = resolveFieldIds(fieldList as Array<Record<string, unknown>>);
+
+  return fieldList.map((field: unknown, index) => {
     const f = field as Record<string, unknown>;
     
     // Normalize options - could be array or choices object
@@ -184,6 +204,7 @@ export function normalizeMetaFields(fields: unknown): MetaField[] {
     
     return {
       ...cleanField,
+      id: ids[index],
       options,
       sub_fields: subFields,
     } as MetaField;
@@ -233,11 +254,14 @@ export interface PostTypeFormData {
   admin_filters?: AdminFilter[];
   // Meta fields (embedded in CPT)
   meta_fields?: MetaField[];
+  /** Saved settings the form does not show, kept as they are. */
+  extra?: Record<string, unknown>;
 }
 
 // Convert form data to API format (what backend expects)
 function formDataToApiData(data: PostTypeFormData): Record<string, unknown> {
   return {
+    ...data.extra,
     slug: data.slug,
     label: data.plural_label,
     singular_label: data.singular_label,
@@ -285,7 +309,7 @@ function apiDataToFormData(config: PostTypeConfig): PostTypeFormData {
   // Normalize meta fields to ensure options are in correct format
   const metaFields = normalizeMetaFields(configData.meta_fields);
   
-  return {
+  const form: PostTypeFormData = {
     title: config.title,
     slug: (configData.slug as string) || '',
     singular_label: labels.singular_name || (configData.singular_label as string) || config.title,
@@ -322,6 +346,8 @@ function apiDataToFormData(config: PostTypeConfig): PostTypeFormData {
     // Meta fields
     meta_fields: metaFields,
   };
+
+  return { ...form, extra: settingsNotInForm(configData, formDataToApiData(form)) };
 }
 
 // Get all post types

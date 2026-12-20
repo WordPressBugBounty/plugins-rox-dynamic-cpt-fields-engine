@@ -151,12 +151,12 @@ function normalizeLocations(raw: unknown): LocationRuleGroup[] {
 // Convert API response to form data
 function apiDataToFormData(config: MetaboxConfig): MetaboxFormData {
   const configData = (config.data || config.schema || {}) as Record<string, unknown>;
-  const fields = (configData.fields || []) as Array<Record<string, unknown>>;
+  const fields = normalizeMetaFields(configData.fields) as unknown as Array<Record<string, unknown>>;
   
   return {
     title: config.title,
     description: (configData.description as string) || '',
-    fields: fields.map((field, index) => {
+    fields: fields.map((field) => {
       const fieldArgs = (field.args || {}) as Record<string, unknown>;
       
       // Handle options - could be array or choices object
@@ -168,7 +168,10 @@ function apiDataToFormData(config: MetaboxConfig): MetaboxFormData {
       }
       
       return {
-        id: (field.id as string) || (field.key as string) || `field_${index}`,
+        // Keep settings not listed below (e.g. an HTML block's content), or
+        // the next save would drop them.
+        ...field,
+        id: field.id as string,
         name: (field.name as string) || '',
         type: (field.type as string) || 'text',
         label: (field.label as string) || '',
@@ -193,7 +196,7 @@ function apiDataToFormData(config: MetaboxConfig): MetaboxFormData {
         options_layout: (field.options_layout as 'vertical' | 'horizontal') || undefined,
         return_format: (field.return_format as 'array' | 'url' | 'id' | 'object') || undefined,
         // Group/Repeater sub-fields (recursively normalized)
-        sub_fields: field.sub_fields ? normalizeMetaFields(field.sub_fields as unknown[]) : undefined,
+        sub_fields: field.sub_fields ? (field.sub_fields as MetaField[]) : undefined,
         // Repeater/Gallery min/max
         min: typeof field.min === 'number' ? field.min : undefined,
         max: typeof field.max === 'number' ? field.max : undefined,
@@ -279,7 +282,9 @@ export function useUpdateMetabox() {
       });
       return response.data;
     },
-    onSuccess: () => {
+    onSuccess: (saved, { id }) => {
+      // Right away, not after the refetch: the form keeps saved field names fixed.
+      queryClient.setQueryData([...METABOXES_QUERY_KEY, id], apiDataToFormData(saved));
       queryClient.invalidateQueries({ queryKey: METABOXES_QUERY_KEY });
       // Repeaters live in field groups / post types: refresh the listing builder's list.
       queryClient.invalidateQueries({ queryKey: QUERY_REPEATER_FIELDS_KEY });

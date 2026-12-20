@@ -258,6 +258,8 @@ final class Plugin {
 		$this->admin_assets = new Admin\AdminAssets( $this->admin_menu );
 		$this->admin_assets->init();
 
+		Admin\RestFieldsNotice::init();
+
 		// Initialize field assets manager (for conditional CSS/JS loading).
 		Fields\FieldAssetsManager::get_instance();
 
@@ -299,6 +301,9 @@ final class Plugin {
 	private function init_frontend(): void {
 		// Initialize registration manager (runs on both admin and frontend).
 		$this->init_registration();
+
+		// Field values in the REST API.
+		Fields\MetaRegistration::init();
 
 		// Initialize field groups (admin only for meta boxes).
 		if ( is_admin() ) {

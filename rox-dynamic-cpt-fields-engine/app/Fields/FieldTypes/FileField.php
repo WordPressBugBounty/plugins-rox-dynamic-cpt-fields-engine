@@ -98,18 +98,19 @@ class FileField extends AbstractFieldType {
 	 *
 	 * @param mixed                $value The value to sanitize.
 	 * @param array<string, mixed> $field The field configuration.
-	 * @return int The sanitized attachment ID.
+	 * @return int|string The attachment ID, or '' when there is none (an
+	 *                    empty value deletes the meta instead of storing 0).
 	 */
-	public function sanitize( mixed $value, array $field ): int {
+	public function sanitize( mixed $value, array $field ): int|string {
 		$attachment_id = $this->resolve_attachment_id( $value );
 
-		// Verify it's a valid attachment.
-		if ( $attachment_id && ! get_post( $attachment_id ) ) {
-			return 0;
+		// No file, or not a valid attachment.
+		if ( ! $attachment_id || ! get_post( $attachment_id ) ) {
+			return '';
 		}
 
 		// Check mime type restrictions if set.
-		if ( $attachment_id && ! empty( $field['mime_types'] ) ) {
+		if ( ! empty( $field['mime_types'] ) ) {
 			$allowed_mimes = array_map( 'trim', explode( ',', $field['mime_types'] ) );
 			$file_mime     = get_post_mime_type( $attachment_id );
 
@@ -122,7 +123,7 @@ class FileField extends AbstractFieldType {
 			}
 
 			if ( ! $is_allowed ) {
-				return 0;
+				return '';
 			}
 		}
 

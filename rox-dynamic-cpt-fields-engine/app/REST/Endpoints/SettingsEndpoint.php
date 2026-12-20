@@ -54,6 +54,11 @@ class SettingsEndpoint extends RestController {
 	);
 
 	/**
+	 * Where the currency symbol can stand, for the Pro "Currency" format.
+	 */
+	private const CURRENCY_POSITIONS = array( 'before', 'before_space', 'after', 'after_space' );
+
+	/**
 	 * Register routes.
 	 *
 	 * @return void
@@ -122,6 +127,14 @@ class SettingsEndpoint extends RestController {
 			$updated[ $internal ] = rest_sanitize_boolean( $body[ $external ] );
 		}
 
+		if ( isset( $body['currency_symbol'] ) && is_string( $body['currency_symbol'] ) ) {
+			$updated['currency_symbol'] = mb_substr( sanitize_text_field( $body['currency_symbol'] ), 0, 10 );
+		}
+
+		if ( in_array( $body['currency_position'] ?? null, self::CURRENCY_POSITIONS, true ) ) {
+			$updated['currency_position'] = $body['currency_position'];
+		}
+
 		// Only write when something actually changed; `update_option` already
 		// short-circuits on identical payloads but this avoids the autoload
 		// flush on every save click.
@@ -159,10 +172,10 @@ class SettingsEndpoint extends RestController {
 	}
 
 	/**
-	 * Coerce stored settings into the boolean-typed shape the UI expects.
+	 * Coerce stored settings into the typed shape the UI expects.
 	 *
 	 * @param array<string, mixed> $settings Raw settings.
-	 * @return array<string, bool>
+	 * @return array<string, bool|string>
 	 */
 	private function normalize_settings( array $settings ): array {
 		$normalized = array(
@@ -178,6 +191,9 @@ class SettingsEndpoint extends RestController {
 				$normalized[ $key ] = rest_sanitize_boolean( $settings[ $internal ] );
 			}
 		}
+
+		$normalized['currency_symbol']   = (string) ( $settings['currency_symbol'] ?? '$' );
+		$normalized['currency_position'] = (string) ( $settings['currency_position'] ?? 'before' );
 
 		return $normalized;
 	}
@@ -197,6 +213,16 @@ class SettingsEndpoint extends RestController {
 				'sanitize_callback' => 'rest_sanitize_boolean',
 			);
 		}
+
+		$args['currency_symbol']   = array(
+			'type'     => 'string',
+			'required' => false,
+		);
+		$args['currency_position'] = array(
+			'type'     => 'string',
+			'enum'     => self::CURRENCY_POSITIONS,
+			'required' => false,
+		);
 
 		return $args;
 	}

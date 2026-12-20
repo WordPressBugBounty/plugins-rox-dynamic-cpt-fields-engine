@@ -3,7 +3,7 @@ Contributors: ataurr
 Tags: custom post types, custom fields, taxonomies, meta fields, dynamic content
 Requires at least: 6.5
 Tested up to: 7.2
-Stable tag: 1.2.4
+Stable tag: 1.2.5
 Requires PHP: 8.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -334,6 +334,28 @@ Drive Dynamic Fields Engine from Claude Desktop, Claude Code, Cursor, VS Code or
 
 
 == Changelog ==
+= 1.2.5 =
+* Added: Get Support link on the Dashboard.
+* Improved: Sub-fields show their Name/ID, and the Name/ID stays the same when you edit the label.
+* Improved: Clearer messages when a field name is missing or used twice, or when a query needs more details.
+* Improved: Slugs can include hyphens, and the same slug can be used for different item types.
+* Improved: AI clients (MCP) show a clear preview before a change that affects saved field values.
+* Improved: Snapshots are checked before they are restored.
+* Improved: A helpful notice when two copies of the plugin are installed.
+* Improved: Better compatibility with WooCommerce orders and WordPress comments.
+* Improved: Updated documentation, upgrade and account links.
+* Fixed: Pro field values stay saved while Pro is turned off.
+* Fixed: The "Show in REST API" option of a field works as expected.
+* Fixed: Post Type, Taxonomy and Options Page forms keep all existing settings when you save.
+* Fixed: A duplicated options page gets its own menu slug, and saved values stay when you change a menu slug.
+* Fixed: Metaboxes with an HTML field save correctly.
+* Fixed: The last field of a group can be removed.
+* Fixed: Required fields hidden by conditional logic no longer affect saving.
+* Fixed: AI Generate keeps the sub-fields of a repeater.
+* Fixed: Import and snapshots keep both items when two of them share a slug.
+* Fixed: The "Edit Options Page" button opens the right page.
+* Note: "Show in REST API" is turned off for existing fields, so their values stay private. A notice lists the fields that had it on. Turn it on for the fields you want to share.
+
 = 1.2.4 =
 * Added: AI Assistant Access (MCP). A built-in MCP server lets Claude, Cursor, VS Code, Continue and other AI clients work with your site. No extra plugin needed.
 * Added: Settings → MCP tab with a ready-to-copy setup (command, JSON or YAML) for each AI client.

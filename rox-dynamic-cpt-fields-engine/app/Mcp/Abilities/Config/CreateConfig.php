@@ -46,7 +46,7 @@ class CreateConfig extends AbstractConfigWriteAbility {
 	 * @return string
 	 */
 	public function description(): string {
-		return 'Creates a configuration: a ' . ConfigTypes::label_list() . '. Call describe-config-type first to see which keys `data` takes. Works in two calls: the first returns a preview (what will be created, side effects, warnings) and a confirm_token, and saves nothing. Show that to the user; if they agree, call again with the same arguments plus confirm_token to create it. Unknown keys, invalid values, a slug that any other configuration (of any type) already uses, and a second options page in the free version are refused in the preview. For a type that shows a name from its data (for example data.title of a field group or data.page_title of an options page), a `title` alone also fills that name.';
+		return 'Creates a configuration: a ' . ConfigTypes::label_list() . '. Call describe-config-type first to see which keys `data` takes. Works in two calls: the first returns a preview (what will be created, side effects, warnings) and a confirm_token, and saves nothing. Show that to the user; if they agree, call again with the same arguments plus confirm_token to create it. Unknown keys, invalid values, a slug that another configuration of the same type already uses, and a second options page in the free version are refused in the preview. For a type that shows a name from its data (for example data.title of a field group or data.page_title of an options page), a `title` alone also fills that name.';
 	}
 
 	/**
@@ -155,10 +155,10 @@ class CreateConfig extends AbstractConfigWriteAbility {
 			);
 		}
 
-		$conflict = $this->slug_conflict( $slug );
+		$problem = $this->slug_problem( $slug );
 
-		if ( null !== $conflict ) {
-			return new WP_Error( 'rdcfe_mcp_slug_taken', __( 'Nothing was saved.', 'rox-dynamic-cpt-fields-engine' ) . ' ' . $conflict );
+		if ( null !== $problem ) {
+			return new WP_Error( 'rdcfe_mcp_slug_taken', __( 'Nothing was saved.', 'rox-dynamic-cpt-fields-engine' ) . ' ' . $problem );
 		}
 
 		$status = 'draft' === ( $input['status'] ?? 'publish' ) ? 'draft' : 'publish';
@@ -191,15 +191,19 @@ class CreateConfig extends AbstractConfigWriteAbility {
 	 * @return array<string, mixed>|WP_Error
 	 */
 	protected function apply( array $input, array $plan ): array|WP_Error {
-		return $this->dispatch(
-			'POST',
-			$plan['base'],
-			array(
-				'title'  => $plan['title'],
-				'data'   => $plan['data'],
-				'status' => $plan['status'],
-			)
+		$params = array(
+			'title'  => $plan['title'],
+			'data'   => $plan['data'],
+			'status' => $plan['status'],
 		);
+
+		// A relation (Pro) may reuse the slug of a deleted one that left pairs. The
+		// preview said they reconnect, and the user confirmed it; the route asks.
+		if ( 'relation' === $input['type'] ) {
+			$params['existing_pairs'] = 'keep';
+		}
+
+		return $this->dispatch( 'POST', $plan['base'], $params );
 	}
 
 	/**

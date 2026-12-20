@@ -189,7 +189,7 @@ class TaxonomiesEndpoint extends RestController {
 		$status = $body['status'] ?? 'publish';
 
 		// Validate.
-		$validation = $this->validator->validate_taxonomy( $data );
+		$validation = $this->validator->validate_for_save( 'taxonomy', $data );
 
 		if ( ! $validation->is_valid() ) {
 			return $this->error( 'validation_failed', __( 'Validation failed.', 'rox-dynamic-cpt-fields-engine' ), 400, $validation->to_array() );
@@ -230,7 +230,7 @@ class TaxonomiesEndpoint extends RestController {
 		$title  = $body['title'] ?? null;
 		$status = $body['status'] ?? null;
 
-		$validation = $this->validator->validate_taxonomy( $data );
+		$validation = $this->validator->validate_for_save( 'taxonomy', $data );
 
 		if ( ! $validation->is_valid() ) {
 			return $this->error( 'validation_failed', __( 'Validation failed.', 'rox-dynamic-cpt-fields-engine' ), 400, $validation->to_array() );

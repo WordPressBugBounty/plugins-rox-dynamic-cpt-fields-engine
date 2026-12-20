@@ -1002,6 +1002,12 @@
 			var $firstInvalid = null;
 
 			$('.rdcfe-field[data-required="true"], .rdcfe-field[data-validate-url="true"], .rdcfe-field[data-validate-email="true"]').each(function() {
+				// Hidden by conditional logic: nobody can fill it, and it is not saved.
+				// Below the notice of a damaged value: it is saved back as it is.
+				if ($(this).closest('.rdcfe-field--hidden, .rdcfe-field-damaged + [hidden]').length) {
+					self.clearFieldError($(this));
+					return;
+				}
 				if (!self.validateField($(this))) {
 					isValid = false;
 					if (!$firstInvalid) {
@@ -1028,7 +1034,7 @@
 
 			$('.rdcfe-taxonomy-field').each(function() {
 				var $field = $(this);
-				var hasRequired = $field.find('.rdcfe-taxonomy-required').length > 0;
+				var hasRequired = $field.find('.rdcfe-taxonomy-required').length > 0 && !$field.closest('.rdcfe-field--hidden').length;
 
 				if (hasRequired && !self.validateTaxonomyField($field)) {
 					isValid = false;

@@ -141,70 +141,12 @@ trait ConfigTypeInput {
 	 * @return array<string, mixed>|null
 	 */
 	protected function existing_by_slug( string $type, string $slug ): ?array {
-		$repository = new ConfigRepository();
-		$found      = $repository->get_by_slug( $type, $slug );
-
-		if ( null !== $found ) {
-			return $found;
-		}
-
-		// A configuration saved while another one held its post_name was stored as "slug-2"
-		// but registers data.slug, so look for that too.
-		foreach ( $repository->get_all( $type, 'all' ) as $row ) {
-			if ( $slug === (string) ( $row['data']['slug'] ?? '' ) ) {
-				return $row;
-			}
-		}
-
-		return null;
+		return ( new ConfigRepository() )->get_by_slug( $type, $slug );
 	}
 
 	/**
-	 * The slug a stored configuration really registers under: data.slug, which the
-	 * registrars use, and only otherwise its post_name. The two differ for a configuration
-	 * saved while another one held that post_name (WordPress then stored "slug-2").
-	 *
-	 * @param array<string, mixed> $stored Configuration as the REST route returns it.
-	 * @return string
-	 */
-	protected static function registered_slug( array $stored ): string {
-		$data_slug = is_array( $stored['data'] ?? null ) ? (string) ( $stored['data']['slug'] ?? '' ) : '';
-
-		return '' !== $data_slug ? $data_slug : (string) ( $stored['slug'] ?? '' );
-	}
-
-	/**
-	 * A warning for a configuration whose post_name differs from the slug it registers.
-	 *
-	 * @param array<string, mixed> $stored Configuration as the REST route returns it.
-	 * @return array<int, string>
-	 */
-	protected static function slug_mismatch( array $stored ): array {
-		$post_name = (string) ( $stored['slug'] ?? '' );
-		$slug      = self::registered_slug( $stored );
-
-		if ( '' === $post_name || $post_name === $slug ) {
-			return array();
-		}
-
-		return array(
-			sprintf(
-				'This configuration registers the slug "%1$s" but is stored as "%2$s", because another configuration held "%1$s" when it was saved. Refer to it by id.',
-				$slug,
-				$post_name
-			),
-		);
-	}
-
-	/**
-	 * Whether another configuration of the type already uses the slug.
-	 *
-	 * The repository checks this only when saving, and `Validator` does not, so a
-	 * preview must check it itself or it would call a duplicate valid.
-	 *
-	 * The repository looks at post_name only. A configuration stored as "slug-2"
-	 * still registers data.slug, so that is checked too: otherwise two configurations
-	 * of one type could register the same key.
+	 * Whether another configuration of the type already uses the slug, so a preview
+	 * refuses what saving would refuse.
 	 *
 	 * @param string   $type       Config type.
 	 * @param string   $slug       Slug.
@@ -212,18 +154,16 @@ trait ConfigTypeInput {
 	 * @return bool
 	 */
 	protected function slug_taken( string $type, string $slug, ?int $exclude_id = null ): bool {
-		$repository = new ConfigRepository();
+		return ( new ConfigRepository() )->slug_exists( $type, $slug, $exclude_id );
+	}
 
-		if ( $repository->slug_exists( $type, $slug, $exclude_id ) ) {
-			return true;
-		}
-
-		foreach ( $repository->get_all( $type, 'all' ) as $row ) {
-			if ( (int) $row['id'] !== (int) $exclude_id && $slug === (string) ( $row['data']['slug'] ?? '' ) ) {
-				return true;
-			}
-		}
-
-		return false;
+	/**
+	 * The slug of a stored configuration, see ConfigRepository::registered_slug().
+	 *
+	 * @param array<string, mixed> $stored Configuration as the REST route returns it.
+	 * @return string
+	 */
+	protected static function registered_slug( array $stored ): string {
+		return ConfigRepository::registered_slug( $stored );
 	}
 }

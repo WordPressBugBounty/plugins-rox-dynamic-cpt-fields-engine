@@ -128,7 +128,7 @@ class SetConfigStatus extends AbstractConfigWriteAbility {
 				),
 			),
 			'impact'      => $this->impact_status( $type, $slug, is_array( $stored['data'] ?? null ) ? $stored['data'] : array(), $status, $id ),
-			'warnings'    => self::slug_mismatch( $stored ),
+			'warnings'    => array(),
 			'fingerprint' => $old . '|' . ( $stored['updated_at'] ?? '' ),
 			'base'        => $base,
 			'id'          => $id,

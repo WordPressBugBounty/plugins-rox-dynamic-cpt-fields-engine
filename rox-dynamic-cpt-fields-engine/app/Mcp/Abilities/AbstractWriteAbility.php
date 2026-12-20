@@ -19,9 +19,7 @@ declare(strict_types=1);
 
 namespace RDCFE\Mcp\Abilities;
 
-use RDCFE\Config\ConfigPostType;
 use RDCFE\Mcp\Services\ConfigSchema;
-use RDCFE\Mcp\Services\ConfigTypes;
 use RDCFE\Mcp\Services\ConfirmToken;
 use RDCFE\Schema\ValidationResult;
 use RDCFE\Schema\Validator;
@@ -209,82 +207,21 @@ abstract class AbstractWriteAbility extends AbstractAbility {
 	}
 
 	/**
-	 * Why a configuration cannot be saved under this slug, or null when it can.
+	 * Why a slug is not valid, or null when it is. Whether another configuration of the
+	 * type already uses it is checked by ConfigRepository::slug_exists().
 	 *
-	 * Every config type is stored in the one `rdcfe_config` post type, with the slug
-	 * as its post_name, and WordPress keeps post_name unique across that post type
-	 * (a published post gets "-2" added). So a slug held by any other configuration,
-	 * of any type or status, or reserved by WordPress, would be saved under another
-	 * post_name, and the configuration could no longer be found by its slug.
-	 *
-	 * @param string   $slug       Slug the configuration will be saved with.
-	 * @param int|null $exclude_id The configuration's own id, when it already exists.
-	 * @return string|null Message for the client, or null when the slug is free.
+	 * @param string $slug Slug the configuration will be saved with.
+	 * @return string|null Message for the client.
 	 */
-	protected function slug_conflict( string $slug, ?int $exclude_id = null ): ?string {
-		if ( '' === $slug || sanitize_title( $slug ) !== $slug ) {
-			return sprintf(
-				/* translators: %s: slug */
-				__( 'The slug "%s" is not valid. Use lowercase letters, digits, hyphens and underscores only.', 'rox-dynamic-cpt-fields-engine' ),
-				$slug
-			);
-		}
-
-		$holder = $this->slug_holder( $slug, $exclude_id );
-
-		if ( null !== $holder ) {
-			$label = ConfigTypes::get( $holder['type'] )['label'] ?? $holder['type'];
-
-			return sprintf(
-				/* translators: 1: slug, 2: config type, 3: title, 4: id */
-				__( 'The slug "%1$s" is already used by the %2$s "%3$s" (id %4$d). Every configuration needs its own slug, whatever its type. Pick another slug.', 'rox-dynamic-cpt-fields-engine' ),
-				$slug,
-				strtolower( $label ),
-				$holder['title'],
-				$holder['id']
-			);
-		}
-
-		if ( wp_unique_post_slug( $slug, (int) $exclude_id, 'publish', ConfigPostType::POST_TYPE, 0 ) !== $slug ) {
-			return sprintf(
-				/* translators: %s: slug */
-				__( 'WordPress reserves the slug "%s" and would save it under another name. Pick another slug.', 'rox-dynamic-cpt-fields-engine' ),
-				$slug
-			);
-		}
-
-		return null;
-	}
-
-	/**
-	 * The configuration, of any type or status, whose post_name is this slug.
-	 *
-	 * @param string   $slug       Slug.
-	 * @param int|null $exclude_id Id to leave out.
-	 * @return array{id: int, type: string, title: string}|null
-	 */
-	protected function slug_holder( string $slug, ?int $exclude_id = null ): ?array {
-		global $wpdb;
-
-		// phpcs:ignore WordPress.DB.DirectDatabaseQuery -- same lookup as wp_unique_post_slug(), all statuses.
-		$row = $wpdb->get_row(
-			$wpdb->prepare(
-				"SELECT ID, post_title FROM {$wpdb->posts} WHERE post_type = %s AND post_name = %s AND ID != %d LIMIT 1",
-				ConfigPostType::POST_TYPE,
-				$slug,
-				(int) $exclude_id
-			),
-			ARRAY_A
-		);
-
-		if ( ! is_array( $row ) ) {
+	protected function slug_problem( string $slug ): ?string {
+		if ( '' !== $slug && sanitize_title( $slug ) === $slug ) {
 			return null;
 		}
 
-		return array(
-			'id'    => (int) $row['ID'],
-			'type'  => (string) get_post_meta( (int) $row['ID'], ConfigPostType::META_CONFIG_TYPE, true ),
-			'title' => (string) $row['post_title'],
+		return sprintf(
+			/* translators: %s: slug */
+			__( 'The slug "%s" is not valid. Use lowercase letters, digits, hyphens and underscores only.', 'rox-dynamic-cpt-fields-engine' ),
+			$slug
 		);
 	}
 
@@ -315,7 +252,7 @@ abstract class AbstractWriteAbility extends AbstractAbility {
 		$result = apply_filters( 'rdcfe_mcp_validate_config', null, $type, $data );
 
 		if ( ! $result instanceof ValidationResult ) {
-			$result = ( new Validator() )->validate( $type, $data );
+			$result = ( new Validator() )->validate_for_save( $type, $data );
 		}
 
 		if ( ! $result->is_valid() ) {

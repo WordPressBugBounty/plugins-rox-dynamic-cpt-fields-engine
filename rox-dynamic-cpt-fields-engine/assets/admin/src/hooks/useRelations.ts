@@ -25,6 +25,7 @@ import {
   type RelationDirection,
   type RelationRelatedResponse,
 } from '../services/api';
+import { useProContext } from '../contexts/ProContext';
 
 export const RELATIONS_QUERY_KEY = ['relations'] as const;
 
@@ -106,16 +107,19 @@ function configToForm(config: RelationConfig): RelationFormData {
 // =====================================================================
 
 export function useRelations(status: 'all' | 'publish' | 'draft' = 'all') {
+  const { isPro } = useProContext();
   return useQuery({
     queryKey: [...RELATIONS_QUERY_KEY, 'list', status],
     queryFn: async () => {
       const response = await relationsApi.getAll(status);
       return response.data;
     },
+    enabled: isPro, // Pro-only route
   });
 }
 
 export function useRelation(id: number | null) {
+  const { isPro } = useProContext();
   return useQuery({
     queryKey: [...RELATIONS_QUERY_KEY, 'single', id],
     queryFn: async () => {
@@ -126,7 +130,7 @@ export function useRelation(id: number | null) {
         form: configToForm(response.data),
       };
     },
-    enabled: !!id,
+    enabled: isPro && !!id,
   });
 }
 
@@ -139,6 +143,7 @@ export function useRelatedItems(
   parentId: number | null,
   direction: RelationDirection = 'from'
 ) {
+  const { isPro } = useProContext();
   return useQuery<RelationRelatedResponse>({
     queryKey: [...RELATIONS_QUERY_KEY, 'related', slug, parentId, direction],
     queryFn: async () => {
@@ -151,7 +156,7 @@ export function useRelatedItems(
       });
       return response.data;
     },
-    enabled: !!slug && !!parentId,
+    enabled: isPro && !!slug && !!parentId,
   });
 }
 
@@ -167,11 +172,12 @@ function useInvalidateRelations() {
 export function useCreateRelation() {
   const invalidate = useInvalidateRelations();
   return useMutation({
-    mutationFn: async (data: RelationFormData) => {
+    mutationFn: async (data: RelationFormData & { existing_pairs?: 'keep' | 'delete' }) => {
       const response = await relationsApi.create({
         title: data.title,
         data: data.data,
         status: data.status,
+        ...(data.existing_pairs ? { existing_pairs: data.existing_pairs } : {}),
       });
       return response.data;
     },
@@ -180,6 +186,7 @@ export function useCreateRelation() {
 }
 
 export function useUpdateRelation() {
+  const queryClient = useQueryClient();
   const invalidate = useInvalidateRelations();
   return useMutation({
     mutationFn: async ({ id, data }: { id: number; data: RelationFormData }) => {
@@ -190,7 +197,17 @@ export function useUpdateRelation() {
       });
       return response.data;
     },
-    onSuccess: invalidate,
+    onSuccess: (saved, { id }) => {
+      // Right away, not after the refetch: the form keeps saved field keys fixed.
+      queryClient.setQueryData(
+        [...RELATIONS_QUERY_KEY, 'single', id],
+        (old: { raw: typeof saved } | null | undefined) => ({
+          raw: { ...old?.raw, ...saved },
+          form: configToForm(saved),
+        })
+      );
+      return invalidate();
+    },
   });
 }
 

@@ -14,6 +14,29 @@ if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
 	exit;
 }
 
+/*
+ * Another copy of this plugin (same main file in a different folder) is
+ * active: deleting this copy must not wipe the data that copy uses. Stop
+ * here, before the autoloader below, which would clash with its classes.
+ *
+ * Only an active copy counts. An inactive leftover folder, or one removed
+ * in the same bulk delete, uses nothing, and the site owner asked for a
+ * clean uninstall.
+ */
+$rdcfe_active = (array) get_option( 'active_plugins', array() );
+if ( is_multisite() ) {
+	$rdcfe_active = array_merge( $rdcfe_active, array_keys( (array) get_site_option( 'active_sitewide_plugins', array() ) ) );
+}
+foreach ( $rdcfe_active as $rdcfe_plugin_file ) {
+	if (
+		WP_UNINSTALL_PLUGIN !== $rdcfe_plugin_file
+		&& 'rox-dynamic-cpt-fields-engine.php' === basename( (string) $rdcfe_plugin_file )
+		&& file_exists( WP_PLUGIN_DIR . '/' . $rdcfe_plugin_file )
+	) {
+		return;
+	}
+}
+
 // Load autoloader if needed.
 $rdcfe_autoloader = __DIR__ . '/vendor/autoload.php';
 if ( file_exists( $rdcfe_autoloader ) ) {

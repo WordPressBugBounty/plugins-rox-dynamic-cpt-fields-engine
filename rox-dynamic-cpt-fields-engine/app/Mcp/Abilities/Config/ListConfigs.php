@@ -46,7 +46,7 @@ class ListConfigs extends AbstractConfigAbility {
 	 * @return string
 	 */
 	public function description(): string {
-		return 'Lists the saved configurations of one type (' . ConfigTypes::label_list() . '), newest first. Each row has the id, slug, title, label, status (publish or draft) and last update; field groups and post types also show how many fields they hold. A row also has post_name when the configuration is stored under a different name than the slug it registers; refer to such a one by id. Use get-config for the full data of one. Filter by status or by a search text that matches title, slug or label.';
+		return 'Lists the saved configurations of one type (' . ConfigTypes::label_list() . '), newest first. Each row has the id, slug, title, label, status (publish or draft) and last update; field groups and post types also show how many fields they hold. Use get-config for the full data of one. Filter by status or by a search text that matches title, slug or label.';
 	}
 
 	/**
@@ -131,7 +131,7 @@ class ListConfigs extends AbstractConfigAbility {
 		$rows = array_values(
 			array_filter(
 				array_map( array( $this, 'summarize' ), $index ),
-				fn( array $row ): bool => $this->contains( implode( ' ', array( $row['title'], $row['slug'], $row['post_name'] ?? '', $row['label'] ) ), $search )
+				fn( array $row ): bool => $this->contains( implode( ' ', array( $row['title'], $row['slug'], $row['label'] ) ), $search )
 			)
 		);
 
@@ -162,7 +162,7 @@ class ListConfigs extends AbstractConfigAbility {
 
 	/**
 	 * Every configuration of a type, newest first (the order of the REST list route),
-	 * without its data: id, title, post_name, status and last change.
+	 * without its data: id, title, stored name, status and last change.
 	 *
 	 * Read directly instead of through the list route, which decodes the full data of
 	 * every configuration. The tool's own permission check (manage_options) still applies,
@@ -247,11 +247,6 @@ class ListConfigs extends AbstractConfigAbility {
 			'status'     => (string) ( $item['status'] ?? '' ),
 			'updated_at' => (string) ( $item['updated_at'] ?? '' ),
 		);
-
-		if ( $slug !== (string) ( $item['slug'] ?? '' ) ) {
-			// Stored under another post_name (see registered_slug()); the id is the safe handle.
-			$row['post_name'] = (string) $item['slug'];
-		}
 
 		foreach ( array( 'fields', 'meta_fields' ) as $key ) {
 			if ( isset( $data[ $key ] ) && is_array( $data[ $key ] ) ) {

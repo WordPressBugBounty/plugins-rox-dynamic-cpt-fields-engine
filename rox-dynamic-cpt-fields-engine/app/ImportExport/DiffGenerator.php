@@ -47,7 +47,8 @@ class DiffGenerator {
 	 * @return array<string, mixed>
 	 */
 	public function analyze( array $import_data ): array {
-		$is_valid = $this->validator->validate( $import_data );
+		$import_data = Importer::with_own_slugs( $import_data );
+		$is_valid    = $this->validator->validate( $import_data );
 
 		$result = array(
 			'success'    => $is_valid,
@@ -70,7 +71,7 @@ class DiffGenerator {
 
 		foreach ( $valid_items as $type => $entries ) {
 			foreach ( $entries as $item ) {
-				$items_out[] = $this->analyze_item( $type, $item );
+				$items_out[] = $this->analyze_item( $type, Importer::prepare_item( $type, $item, $import_data ) );
 			}
 		}
 
@@ -104,7 +105,7 @@ class DiffGenerator {
 	 */
 	private function analyze_item( string $type, array $item ): array {
 		$title  = (string) ( $item['title'] ?? '' );
-		$slug   = (string) ( $item['slug'] ?? sanitize_title( $title ) );
+		$slug   = Importer::item_slug( $item );
 		$status = (string) ( $item['status'] ?? 'publish' );
 		$data   = $item['data'] ?? array();
 		$data   = is_array( $data ) ? $data : array();
@@ -140,6 +141,15 @@ class DiffGenerator {
 			'status' => (string) $existing['status'],
 			'data'   => is_array( $existing['data'] ?? null ) ? $existing['data'] : array(),
 		);
+
+		// Anything else the type keeps next to its data, such as a template's page design.
+		$core_keys = array_flip( array( 'title', 'slug', 'status', 'config_type', 'data', 'schema_version' ) );
+		$extra     = array_diff_key( $item, $core_keys );
+
+		if ( array() !== $extra ) {
+			$existing_block += array_intersect_key( Exporter::format_item( $existing ), $extra );
+			$import_block   += $extra;
+		}
 
 		$changes = array();
 		$this->diff_assoc( $existing_block, $import_block, '', $changes );

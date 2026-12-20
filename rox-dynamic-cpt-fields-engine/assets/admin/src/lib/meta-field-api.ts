@@ -75,3 +75,16 @@ export function transformMetaFieldForApi(field: MetaField): Record<string, unkno
 export function transformMetaFieldsForApi(fields: MetaField[]): Record<string, unknown>[] {
   return fields.map((field) => transformMetaFieldForApi(field));
 }
+
+/**
+ * Saved settings a form does not show (set through MCP, an import or code), to send
+ * back with the next save. `args` is an old shape whose values the form has read.
+ */
+export function settingsNotInForm(
+  saved: Record<string, unknown>,
+  sent: Record<string, unknown>,
+  alsoKnown: string[] = []
+): Record<string, unknown> {
+  const known = new Set([...Object.keys(sent), ...alsoKnown, 'args', 'fields']);
+  return Object.fromEntries(Object.entries(saved).filter(([key]) => !known.has(key)));
+}

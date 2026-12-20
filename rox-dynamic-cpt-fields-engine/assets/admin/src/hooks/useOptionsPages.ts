@@ -2,6 +2,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { optionsPagesApi, OptionsPageConfig } from '../services/api';
 import type { MetaField } from './usePostTypes';
 import { normalizeMetaFields } from './usePostTypes';
+import { settingsNotInForm } from '../lib/meta-field-api';
 import { __ } from '../lib/i18n';
 
 export const OPTIONS_PAGES_QUERY_KEY = ['options-pages'];
@@ -27,11 +28,14 @@ export interface OptionsPageFormData {
   storage?: 'options' | 'custom';
   custom_storage?: string;
   autoload?: boolean;
+  /** Saved settings the form does not show, kept as they are. */
+  extra?: Record<string, unknown>;
 }
 
 // Convert form data to API format (what backend expects)
 function formDataToApiData(data: OptionsPageFormData): Record<string, unknown> {
   return {
+    ...data.extra,
     page_title: data.title,
     menu_title: data.menu_title,
     menu_slug: data.menu_slug,
@@ -57,7 +61,7 @@ function apiDataToFormData(config: OptionsPageConfig): OptionsPageFormData {
   // Handle both data format (new) and schema format (old)
   const configData = (config.data || config.schema || {}) as Record<string, unknown>;
   
-  return {
+  const form: OptionsPageFormData = {
     title: config.title || (configData.page_title as string) || '',
     menu_title: (configData.menu_title as string) || config.title || '',
     menu_slug: (configData.menu_slug as string) || '',
@@ -76,6 +80,8 @@ function apiDataToFormData(config: OptionsPageConfig): OptionsPageFormData {
     custom_storage: (configData.custom_storage as string) || '',
     autoload: (configData.autoload as boolean) ?? false,
   };
+
+  return { ...form, extra: settingsNotInForm(configData, formDataToApiData(form), ['icon', 'slug']) };
 }
 
 // Get all options pages
@@ -132,7 +138,9 @@ export function useUpdateOptionsPage() {
       });
       return response.data;
     },
-    onSuccess: () => {
+    onSuccess: (saved, { id }) => {
+      // Right away, not after the refetch: the form keeps saved field names fixed.
+      queryClient.setQueryData([...OPTIONS_PAGES_QUERY_KEY, id], apiDataToFormData(saved));
       queryClient.invalidateQueries({ queryKey: OPTIONS_PAGES_QUERY_KEY });
     },
   });

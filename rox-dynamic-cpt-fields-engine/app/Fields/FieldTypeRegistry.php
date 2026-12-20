@@ -35,6 +35,14 @@ use RDCFE\Fields\FieldTypes\FileField;
 class FieldTypeRegistry {
 
 	/**
+	 * Field types the Pro plugin adds. Keep in step with PRO_FIELD_TYPES
+	 * in assets/admin/src/lib/pro-features.ts.
+	 *
+	 * @var array<int, string>
+	 */
+	public const PRO_FIELD_TYPES = array( 'group', 'repeater', 'gallery', 'icon', 'relationship', 'taxonomy', 'user', 'tab', 'accordion', 'endpoint', 'html' );
+
+	/**
 	 * Registered field types.
 	 *
 	 * @var array<string, FieldTypeInterface>
@@ -127,7 +135,17 @@ class FieldTypeRegistry {
 	 * @return FieldTypeInterface|null
 	 */
 	public function get( string $type ): ?FieldTypeInterface {
-		return $this->types[ $type ] ?? null;
+		return $this->types[ self::normalize_type( $type ) ] ?? null;
+	}
+
+	/**
+	 * A field saved with an empty type is a text field (the default).
+	 *
+	 * @param string $type Stored field type.
+	 * @return string
+	 */
+	private static function normalize_type( string $type ): string {
+		return '' === $type ? 'text' : $type;
 	}
 
 	/**
@@ -137,7 +155,7 @@ class FieldTypeRegistry {
 	 * @return bool
 	 */
 	public function has( string $type ): bool {
-		return isset( $this->types[ $type ] );
+		return isset( $this->types[ self::normalize_type( $type ) ] );
 	}
 
 	/**
@@ -192,6 +210,78 @@ class FieldTypeRegistry {
 		}
 
 		return true;
+	}
+
+	/**
+	 * Whether a field's type is not registered right now.
+	 *
+	 * Happens when a field was made with a Pro type (repeater, group, gallery,
+	 * relationship…) and Pro is inactive, or stopped itself. Such a field gets
+	 * no input and is never saved, so its stored value stays untouched until
+	 * the type is back.
+	 *
+	 * @param array<string, mixed> $field The field configuration.
+	 * @return bool
+	 */
+	public function is_field_type_missing( array $field ): bool {
+		if ( 'field' !== ( $field['object_type'] ?? 'field' ) ) {
+			return false;
+		}
+
+		return ! $this->has( (string) ( $field['type'] ?? 'text' ) );
+	}
+
+	/**
+	 * Whether an admin form save may write this field's value.
+	 *
+	 * Stricter than {@see is_field_storable()}: a field whose type is missing
+	 * is skipped too, because it was not rendered as an input and has no
+	 * sanitizer, so writing it would replace the saved data.
+	 *
+	 * @param array<string, mixed> $field The field configuration.
+	 * @return bool
+	 */
+	public function can_save_field( array $field ): bool {
+		return $this->is_field_storable( $field ) && ! $this->is_field_type_missing( $field );
+	}
+
+	/**
+	 * Print the note shown in place of a field whose type is missing.
+	 *
+	 * @param array<string, mixed> $field The field configuration.
+	 * @param string               $mode  'div' (default) or 'row' for a two-column form table.
+	 * @return void
+	 */
+	public function render_missing_type_notice( array $field, string $mode = 'div' ): void {
+		$label   = (string) ( $field['label'] ?? $field['name'] ?? '' );
+		$type    = (string) ( $field['type'] ?? '' );
+		$message = in_array( $type, self::PRO_FIELD_TYPES, true )
+			? sprintf(
+				/* translators: %s: field type, e.g. repeater */
+				__( 'This field uses the "%s" field type, which needs Dynamic Fields Engine Pro. Activate Pro to edit it. The saved value is kept.', 'rox-dynamic-cpt-fields-engine' ),
+				$type
+			)
+			: sprintf(
+				/* translators: %s: field type */
+				__( 'This field uses the "%s" field type, which is not available. The plugin that adds it may be inactive, or the type was mistyped. Change the field\'s type to edit it. The saved value is kept.', 'rox-dynamic-cpt-fields-engine' ),
+				$type
+			);
+
+		if ( 'row' === $mode ) {
+			?>
+			<tr class="form-field rdcfe-field--type-missing">
+				<th scope="row"><?php echo esc_html( $label ); ?></th>
+				<td><p class="description"><?php echo esc_html( $message ); ?></p></td>
+			</tr>
+			<?php
+			return;
+		}
+		?>
+		<div class="rdcfe-field rdcfe-field--type-missing" style="width: 100%;">
+			<div class="rdcfe-field__label"><?php echo esc_html( $label ); ?></div>
+			<div class="rdcfe-field__input"><p class="description"><?php echo esc_html( $message ); ?></p></div>
+		</div>
+		<?php
 	}
 
 	/**

@@ -25,7 +25,7 @@ class ConflictResolver {
 	 * @return array<string, mixed>|WP_Error
 	 */
 	public static function apply( array $import_data, array $resolutions ): array|WP_Error {
-		$out      = $import_data;
+		$out      = Importer::with_own_slugs( $import_data );
 		$configs  = $out['configs'] ?? array();
 
 		if ( ! is_array( $configs ) ) {
@@ -133,13 +133,7 @@ class ConflictResolver {
 	 */
 	private static function find_item_index( array $items, string $slug ): ?int {
 		foreach ( $items as $i => $item ) {
-			$s = $item['slug'] ?? '';
-			if ( (string) $s === $slug ) {
-				return (int) $i;
-			}
-
-			$data_slug = is_array( $item['data'] ?? null ) ? ( $item['data']['slug'] ?? '' ) : '';
-			if ( (string) $data_slug === $slug ) {
+			if ( is_array( $item ) && Importer::item_slug( $item ) === $slug ) {
 				return (int) $i;
 			}
 		}
@@ -162,10 +156,7 @@ class ConflictResolver {
 		}
 
 		foreach ( $configs[ $type ] as $item ) {
-			$s = (string) ( $item['slug'] ?? '' );
-			if ( '' === $s && is_array( $item['data'] ?? null ) ) {
-				$s = (string) ( $item['data']['slug'] ?? '' );
-			}
+			$s = is_array( $item ) ? Importer::item_slug( $item ) : '';
 
 			if ( $s === $original_row ) {
 				continue;

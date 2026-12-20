@@ -74,9 +74,6 @@ class CPTMetaFieldsManager {
 		// Save meta box data.
 		add_action( 'save_post', array( $this, 'save_meta_boxes' ), 10, 2 );
 
-		// Register meta for REST API.
-		add_action( 'init', array( $this, 'register_meta_for_rest' ), 25 );
-
 		// Enqueue media scripts.
 		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_scripts' ) );
 
@@ -226,10 +223,16 @@ class CPTMetaFieldsManager {
 	 * Register meta boxes for CPTs with embedded meta fields.
 	 *
 	 * @param string   $post_type The post type.
-	 * @param \WP_Post $post The post object.
+	 * @param mixed    $post The post, or the object another screen edits.
 	 * @return void
 	 */
-	public function register_meta_boxes( string $post_type, \WP_Post $post ): void {
+	public function register_meta_boxes( string $post_type, mixed $post ): void {
+		// This hook also runs on screens that do not edit a post: WooCommerce orders,
+		// comments and links pass their own object.
+		if ( ! $post instanceof \WP_Post ) {
+			return;
+		}
+
 		// Check if this post type has embedded meta fields.
 		if ( ! isset( $this->cpt_meta_fields[ $post_type ] ) ) {
 			return;
@@ -268,7 +271,6 @@ class CPTMetaFieldsManager {
 	private function parse_field_layout( array $meta_fields ): array {
 		$layout = array(
 			'type'     => 'simple', // simple, tabs, mixed.
-			'tab_type' => 'horizontal', // horizontal or vertical.
 			'sections' => array(),
 		);
 
@@ -280,7 +282,6 @@ class CPTMetaFieldsManager {
 
 		$has_tabs       = false;
 		$has_accordions = false;
-		$first_tab      = null;
 
 		foreach ( $meta_fields as $field ) {
 			$object_type = $field['object_type'] ?? 'field';
@@ -304,11 +305,6 @@ class CPTMetaFieldsManager {
 						'fields' => array(),
 					);
 
-					// Remember first tab for layout type.
-					if ( null === $first_tab ) {
-						$first_tab          = $field;
-						$layout['tab_type'] = ( 'vertical' === ( $field['layout'] ?? 'horizontal' ) ) ? 'vertical' : 'horizontal';
-					}
 					break;
 
 				case 'accordion':
@@ -402,11 +398,10 @@ class CPTMetaFieldsManager {
 		// Nonce field.
 		wp_nonce_field( 'rdcfe_save_cpt_meta_fields', 'rdcfe_cpt_meta_nonce' );
 
-		$tab_type   = $layout['tab_type'] ?? 'horizontal';
 		$metabox_id = (string) $metabox['id'];
 
 		echo '<div class="rdcfe-meta-box rdcfe-cpt-meta-fields">';
-		$this->render_section_blocks( $sections, $tab_type, $metabox_id, $post->ID );
+		$this->render_section_blocks( $sections, $metabox_id, $post->ID );
 		echo '</div>';
 
 		// Enqueue CPT layout assets (includes common field CSS/JS).
@@ -422,12 +417,11 @@ class CPTMetaFieldsManager {
 	 * the same screen never collide.
 	 *
 	 * @param array<int, array<string, mixed>> $sections   Parsed sections in document order.
-	 * @param string                           $tab_type   'horizontal'|'vertical'.
 	 * @param string                           $metabox_id Stable DOM-safe ID prefix.
 	 * @param int                              $post_id    The post ID.
 	 * @return void
 	 */
-	private function render_section_blocks( array $sections, string $tab_type, string $metabox_id, int $post_id ): void {
+	private function render_section_blocks( array $sections, string $metabox_id, int $post_id ): void {
 		$count       = count( $sections );
 		$index       = 0;
 		$block_index = 0;
@@ -451,7 +445,7 @@ class CPTMetaFieldsManager {
 				}
 				$this->render_tabs_block(
 					$run,
-					$tab_type,
+					'vertical' === ( $run[0]['tab']['layout'] ?? 'horizontal' ) ? 'vertical' : 'horizontal',
 					$metabox_id . '_b' . $block_index,
 					$post_id
 				);
@@ -646,6 +640,13 @@ class CPTMetaFieldsManager {
 
 		// Only render actual fields.
 		if ( 'field' !== $object_type ) {
+			return;
+		}
+
+		// Type not registered (Pro field with Pro off): no input, so the
+		// saved value cannot be overwritten on save.
+		if ( FieldTypeRegistry::get_instance()->is_field_type_missing( $field ) ) {
+			FieldTypeRegistry::get_instance()->render_missing_type_notice( $field );
 			return;
 		}
 
@@ -1270,9 +1271,10 @@ class CPTMetaFieldsManager {
 
 		// Save each field.
 		foreach ( $meta_fields as $field ) {
-			// Skip layout markers (tab/accordion/endpoint) AND display-only
-			// field types (html) — neither has a meta key to write.
-			if ( ! $registry->is_field_storable( $field ) ) {
+			// Skip layout markers (tab/accordion/endpoint), display-only
+			// field types (html) and fields whose type is missing (Pro
+			// field with Pro off) — the last keep their saved value.
+			if ( ! $registry->can_save_field( $field ) ) {
 				continue;
 			}
 
@@ -1323,9 +1325,10 @@ class CPTMetaFieldsManager {
 		$registry = FieldTypeRegistry::get_instance();
 
 		foreach ( $meta_fields as $field ) {
-			// Layout markers and display-only fields don't accept input,
-			// so they have nothing to validate.
-			if ( ! $registry->is_field_storable( $field ) ) {
+			// Layout markers, display-only fields and fields whose type is
+			// missing don't accept input, so they have nothing to validate
+			// (a required Pro field with Pro off must not block the save).
+			if ( ! $registry->can_save_field( $field ) ) {
 				continue;
 			}
 
@@ -1433,64 +1436,4 @@ class CPTMetaFieldsManager {
 		// Unknown/unregistered type — safe fallback.
 		return sanitize_text_field( is_array( $value ) ? '' : (string) $value );
 	}
-
-	/**
-	 * Register meta fields for REST API.
-	 *
-	 * @return void
-	 */
-	public function register_meta_for_rest(): void {
-		$registry = FieldTypeRegistry::get_instance();
-
-		foreach ( $this->cpt_meta_fields as $post_type => $cpt_config ) {
-			$meta_fields = $cpt_config['meta_fields'];
-
-			foreach ( $meta_fields as $field ) {
-				// Layout markers and display-only fields are not stored,
-				// so they have no postmeta key to register.
-				if ( ! $registry->is_field_storable( $field ) ) {
-					continue;
-				}
-
-				$field_name   = $field['name'] ?? '';
-				$show_in_rest = $field['show_in_rest'] ?? false;
-				$meta_type    = $this->get_rest_type( $field['type'] ?? 'text', $field );
-
-				if ( empty( $field_name ) ) {
-					continue;
-				}
-
-				register_post_meta(
-					$post_type,
-					$field_name,
-					array(
-						'type'          => $meta_type,
-						'single'        => true,
-						'show_in_rest'  => MetaRegistration::normalize_show_in_rest( $show_in_rest, $meta_type ),
-						'auth_callback' => fn() => current_user_can( 'edit_posts' ),
-					)
-				);
-			}
-		}
-	}
-
-	/**
-	 * Get REST API type for a field type.
-	 *
-	 * @param string $field_type The field type.
-	 * @return string
-	 */
-	private function get_rest_type( string $field_type, array $field = array() ): string {
-		return match ( $field_type ) {
-			'number'   => 'number',
-			'toggle'   => 'boolean',
-			'checkbox' => 'array',
-			// Image stores CSV when `multiple` is on, otherwise an int.
-			'image'    => ! empty( $field['multiple'] ) ? 'string' : 'integer',
-			'file'     => 'integer',
-			default    => 'string',
-		};
-	}
-
 }
-

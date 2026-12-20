@@ -1,7 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { taxonomiesApi, TaxonomyConfig } from '../services/api';
 import { MetaField, normalizeMetaFields } from './usePostTypes';
-import { transformMetaFieldsForApi } from '../lib/meta-field-api';
+import { settingsNotInForm, transformMetaFieldsForApi } from '../lib/meta-field-api';
 
 export const TAXONOMIES_QUERY_KEY = ['taxonomies'];
 
@@ -47,11 +47,14 @@ export interface TaxonomyFormData {
   labels?: TaxonomyLabels;
   // Meta fields
   meta_fields?: MetaField[];
+  /** Saved settings the form does not show, kept as they are. */
+  extra?: Record<string, unknown>;
 }
 
 // Convert form data to API format (what backend expects)
 function formDataToApiData(data: TaxonomyFormData): Record<string, unknown> {
   return {
+    ...data.extra,
     slug: data.slug,
     label: data.plural_label,
     singular_label: data.singular_label,
@@ -80,13 +83,13 @@ function apiDataToFormData(config: TaxonomyConfig): TaxonomyFormData {
   const labels = (configData.labels || {}) as TaxonomyLabels;
   const args = (configData.args || {}) as Record<string, unknown>;
   
-  return {
+  const form: TaxonomyFormData = {
     title: config.title,
     slug: (configData.slug as string) || '',
     singular_label: labels.singular_name || (configData.singular_label as string) || config.title,
     plural_label: labels.name || (configData.label as string) || config.title,
     description: (args.description as string) || (configData.description as string) || '',
-    object_type: (configData.object_type as string[]) || (configData.post_types as string[]) || [],
+    object_type: (configData.post_types as string[]) || (configData.object_type as string[]) || [],
     // Basic settings
     public: (args.public as boolean) ?? (configData.public as boolean) ?? true,
     hierarchical: (args.hierarchical as boolean) ?? (configData.hierarchical as boolean) ?? true,
@@ -105,6 +108,8 @@ function apiDataToFormData(config: TaxonomyConfig): TaxonomyFormData {
     // Meta fields (normalized to ensure options are in correct format)
     meta_fields: normalizeMetaFields(configData.meta_fields),
   };
+
+  return { ...form, extra: settingsNotInForm(configData, formDataToApiData(form), ['object_type', 'plural_label']) };
 }
 
 // Get all taxonomies
@@ -161,7 +166,9 @@ export function useUpdateTaxonomy() {
       });
       return response.data;
     },
-    onSuccess: () => {
+    onSuccess: (saved, { id }) => {
+      // Right away, not after the refetch: the form keeps saved field names fixed.
+      queryClient.setQueryData([...TAXONOMIES_QUERY_KEY, id], apiDataToFormData(saved));
       queryClient.invalidateQueries({ queryKey: TAXONOMIES_QUERY_KEY });
     },
   });

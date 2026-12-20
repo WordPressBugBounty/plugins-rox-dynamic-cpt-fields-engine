@@ -307,7 +307,7 @@ class OptionsPageRegistrar {
 			);
 		}
 
-		// Cache the page config so `find_field_config()` (used by
+		// Cache the page config so `page_fields()` (used by
 		// `sanitize_options()`) can resolve field types even when the admin
 		// menu hasn't run yet for this request.
 		$this->registered_pages[ $menu_slug ] = array(
@@ -319,8 +319,23 @@ class OptionsPageRegistrar {
 			'data'       => $page_data,
 		);
 
-		$sanitized = $this->sanitize_options( $raw_input );
-		$saved     = OptionsPageStorage::write( $menu_slug, $page_data, $sanitized );
+		$fields    = $this->page_fields( $menu_slug );
+		$sanitized = $this->sanitize_options( $raw_input, $menu_slug );
+
+		// The whole options array is written at once, so a field whose type
+		// is missing (Pro field with Pro off; no input was rendered) would
+		// lose its value. Carry the saved value over unchanged.
+		foreach ( OptionsPageStorage::read( $menu_slug, $page_data ) as $key => $old_value ) {
+			if ( array_key_exists( $key, $sanitized ) ) {
+				continue;
+			}
+			$field_config = $fields[ (string) $key ] ?? null;
+			if ( $field_config && $this->field_registry->is_field_type_missing( $field_config ) ) {
+				$sanitized[ $key ] = $old_value;
+			}
+		}
+
+		$saved = OptionsPageStorage::write( $menu_slug, $page_data, $sanitized );
 
 		$labels          = $page_data['labels'] ?? array();
 		$updated_message = $labels['updated_message'] ?? __( 'Settings saved successfully.', 'rox-dynamic-cpt-fields-engine' );
@@ -380,24 +395,33 @@ class OptionsPageRegistrar {
 	/**
 	 * Sanitize options values.
 	 *
-	 * @param mixed $input The input values.
+	 * Each value is cleaned by its field on this page. Another page or
+	 * field group may use the same field name with another type, so the
+	 * lookup never leaves this page.
+	 *
+	 * @param mixed  $input     The input values.
+	 * @param string $menu_slug Options page the values belong to.
 	 * @return array<string, mixed>
 	 */
-	public function sanitize_options( mixed $input ): array {
+	public function sanitize_options( mixed $input, string $menu_slug = '' ): array {
 		if ( ! is_array( $input ) ) {
 			return array();
 		}
+
+		$fields = '' === $menu_slug ? array() : $this->page_fields( $menu_slug );
 
 		$sanitized = array();
 
 		foreach ( $input as $key => $value ) {
 			// Get field config to determine type.
-			$field_config = $this->find_field_config( $key );
+			$field_config = $fields[ (string) $key ] ?? null;
 
 			// Skip layout markers and display-only field types — they
 			// have nothing to persist, and writing `null` here would
-			// pollute the saved options array with stale keys.
-			if ( $field_config && ! $this->field_registry->is_field_storable( $field_config ) ) {
+			// pollute the saved options array with stale keys. Fields whose
+			// type is missing (Pro field with Pro off) are skipped too;
+			// handle_form_submission() carries their saved value over.
+			if ( $field_config && ! $this->field_registry->can_save_field( $field_config ) ) {
 				continue;
 			}
 
@@ -506,7 +530,7 @@ class OptionsPageRegistrar {
 				wp_nonce_field( 'rdcfe_save_options_' . $menu_slug, 'rdcfe_options_nonce' );
 
 				if ( ! $has_fields ) {
-					$this->render_no_fields_message( $menu_slug );
+					$this->render_no_fields_message( $menu_slug, (int) $page_data['config_id'] );
 				} else {
 					// Resolve display options for embedded meta_fields. Options
 					// pages default to a two-column layout (label on left,
@@ -607,9 +631,10 @@ class OptionsPageRegistrar {
 	 * Render message when no fields are attached.
 	 *
 	 * @param string $menu_slug The menu slug.
+	 * @param int    $config_id Config id, 0 for a page registered in code.
 	 * @return void
 	 */
-	private function render_no_fields_message( string $menu_slug ): void {
+	private function render_no_fields_message( string $menu_slug, int $config_id ): void {
 		?>
 		<div class="rdcfe-options-page__empty">
 			<div class="rdcfe-options-page__empty-icon">
@@ -618,9 +643,11 @@ class OptionsPageRegistrar {
 			<h2><?php esc_html_e( 'No Fields Configured', 'rox-dynamic-cpt-fields-engine' ); ?></h2>
 			<p><?php esc_html_e( 'Add meta fields to this options page or attach field groups with "Options Page" location rules.', 'rox-dynamic-cpt-fields-engine' ); ?></p>
 			<div class="rdcfe-options-page__empty-buttons">
-			<a href="<?php echo esc_url( admin_url( 'admin.php?page=rdcfe-options-pages#/options-pages/' . esc_attr( $menu_slug ) ) ); ?>" class="button button-primary">
+			<?php if ( $config_id > 0 ) : ?>
+			<a href="<?php echo esc_url( admin_url( 'admin.php?page=rdcfe-options-pages#/options-pages/' . $config_id ) ); ?>" class="button button-primary">
 				<?php esc_html_e( 'Edit Options Page', 'rox-dynamic-cpt-fields-engine' ); ?>
 			</a>
+			<?php endif; ?>
 			<a href="<?php echo esc_url( admin_url( 'admin.php?page=rdcfe-metaboxes#/metaboxes/new?location=options_page&value=' . rawurlencode( $menu_slug ) ) ); ?>" class="button">
 					<?php esc_html_e( 'Create Field Group', 'rox-dynamic-cpt-fields-engine' ); ?>
 				</a>
@@ -746,39 +773,9 @@ class OptionsPageRegistrar {
 			return;
 		}
 
-		// Fallback for unknown field types — keep visual parity with the
-		// modern wrapper so it doesn't look out of place.
-		$field_label = $field['label'] ?? $field_name;
-		$hint        = $field['description'] ?? $field['instructions'] ?? '';
-		$required    = ! empty( $field['required'] );
-		$classes     = array( 'rdcfe-field', 'rdcfe-field--' . $field_type );
-		if ( $required ) {
-			$classes[] = 'rdcfe-field--required';
-		}
-		?>
-		<div class="<?php echo esc_attr( implode( ' ', $classes ) ); ?>" style="width: 100%;">
-			<div class="rdcfe-field__label">
-				<label for="<?php echo esc_attr( $field_name ); ?>">
-					<?php echo esc_html( $field_label ); ?>
-					<?php if ( $required ) : ?>
-						<span class="rdcfe-required" aria-hidden="true">*</span>
-					<?php endif; ?>
-				</label>
-			</div>
-			<div class="rdcfe-field__input">
-				<input
-					type="text"
-					id="<?php echo esc_attr( $field_name ); ?>"
-					name="<?php echo esc_attr( $input_name ); ?>"
-					value="<?php echo esc_attr( (string) $value ); ?>"
-					class="rdcfe-input"
-				/>
-			</div>
-			<?php if ( ! empty( $hint ) ) : ?>
-				<div class="rdcfe-field__instructions"><?php echo esc_html( $hint ); ?></div>
-			<?php endif; ?>
-		</div>
-		<?php
+		// Type not registered (Pro field with Pro off): a note, no input.
+		// handle_form_submission() keeps the saved value for such fields.
+		$this->field_registry->render_missing_type_notice( $field );
 	}
 
 	/**
@@ -792,12 +789,11 @@ class OptionsPageRegistrar {
 	 * the current grouping back to standalone fields.
 	 *
 	 * @param array<array<string, mixed>> $meta_fields Flat field list.
-	 * @return array{type:string, tab_type:string, sections:array<int,array<string,mixed>>}
+	 * @return array{type:string, sections:array<int,array<string,mixed>>}
 	 */
 	private function parse_field_layout( array $meta_fields ): array {
 		$layout = array(
 			'type'     => 'simple',
-			'tab_type' => 'horizontal',
 			'sections' => array(),
 		);
 
@@ -809,7 +805,6 @@ class OptionsPageRegistrar {
 
 		$has_tabs       = false;
 		$has_accordions = false;
-		$first_tab      = null;
 
 		foreach ( $meta_fields as $field ) {
 			$object_type = $field['object_type'] ?? 'field';
@@ -827,10 +822,6 @@ class OptionsPageRegistrar {
 						'fields' => array(),
 					);
 
-					if ( null === $first_tab ) {
-						$first_tab          = $field;
-						$layout['tab_type'] = ( 'vertical' === ( $field['layout'] ?? 'horizontal' ) ) ? 'vertical' : 'horizontal';
-					}
 					break;
 
 				case 'accordion':
@@ -909,7 +900,7 @@ class OptionsPageRegistrar {
 	 * whenever any block needs its own card surface (tabs / accordions),
 	 * because stacking both card chromes produces a visible double border.
 	 *
-	 * @param array{type:string, tab_type:string, sections:array<int,array<string,mixed>>} $layout       Parsed layout.
+	 * @param array{type:string, sections:array<int,array<string,mixed>>} $layout       Parsed layout.
 	 * @param string                                                                       $option_name  The option name.
 	 * @param array<string, mixed>                                                         $saved_values Saved values.
 	 * @param string                                                                       $unique_id    DOM-safe ID prefix for tabs/accordions.
@@ -928,7 +919,6 @@ class OptionsPageRegistrar {
 		string $instruction_placement
 	): void {
 		$sections = $layout['sections'] ?? array();
-		$tab_type = $layout['tab_type'] ?? 'horizontal';
 
 		if ( empty( $sections ) ) {
 			return;
@@ -969,7 +959,7 @@ class OptionsPageRegistrar {
 			<?php endif; ?>
 			<div class="rdcfe-options-section__content">
 				<div class="<?php echo esc_attr( implode( ' ', $wrapper_classes ) ); ?>">
-					<?php $this->render_section_blocks( $sections, $tab_type, $unique_id, $option_name, $saved_values ); ?>
+					<?php $this->render_section_blocks( $sections, $unique_id, $option_name, $saved_values ); ?>
 				</div>
 			</div>
 		</div>
@@ -989,7 +979,6 @@ class OptionsPageRegistrar {
 	 * block index, so multiple strips on the same page never collide.
 	 *
 	 * @param array<int, array<string, mixed>> $sections     Parsed sections in document order.
-	 * @param string                           $tab_type     'horizontal'|'vertical' (applies to tab blocks only).
 	 * @param string                           $unique_id    DOM-safe ID prefix.
 	 * @param string                           $option_name  The option name.
 	 * @param array<string, mixed>             $saved_values Saved values.
@@ -997,7 +986,6 @@ class OptionsPageRegistrar {
 	 */
 	private function render_section_blocks(
 		array $sections,
-		string $tab_type,
 		string $unique_id,
 		string $option_name,
 		array $saved_values
@@ -1025,7 +1013,7 @@ class OptionsPageRegistrar {
 				}
 				$this->render_tabs_block(
 					$run,
-					$tab_type,
+					'vertical' === ( $run[0]['tab']['layout'] ?? 'horizontal' ) ? 'vertical' : 'horizontal',
 					$unique_id . '_b' . $block_index,
 					$option_name,
 					$saved_values
@@ -1339,36 +1327,32 @@ class OptionsPageRegistrar {
 	}
 
 	/**
-	 * Find field configuration by name.
+	 * The fields an options page saves, by name: the page's own
+	 * meta fields first, then the field groups placed on it, in the order
+	 * the page shows them. The first field with a name wins.
 	 *
-	 * @param string $field_name The field name.
-	 * @return array<string, mixed>|null
+	 * @param string $menu_slug Options page slug.
+	 * @return array<string, array<string, mixed>>
 	 */
-	private function find_field_config( string $field_name ): ?array {
-		// First search in options page meta_fields.
-		foreach ( $this->registered_pages as $page_data ) {
-			$meta_fields = $page_data['data']['meta_fields'] ?? array();
-			foreach ( $meta_fields as $field ) {
-				if ( ( $field['name'] ?? '' ) === $field_name ) {
-					return $field;
+	private function page_fields( string $menu_slug ): array {
+		$page   = $this->registered_pages[ $menu_slug ] ?? $this->resolve_page_config( $menu_slug );
+		$fields = array();
+
+		$lists = array( (array) ( $page['data']['meta_fields'] ?? array() ) );
+		foreach ( $this->get_attached_field_groups( 0, $menu_slug ) as $group ) {
+			$lists[] = (array) ( $group['data']['fields'] ?? array() );
+		}
+
+		foreach ( $lists as $list ) {
+			foreach ( $list as $field ) {
+				$name = (string) ( $field['name'] ?? '' );
+				if ( '' !== $name && ! isset( $fields[ $name ] ) ) {
+					$fields[ $name ] = $field;
 				}
 			}
 		}
 
-		// Then search in attached field groups.
-		$field_groups = $this->config_repository->get_all( 'field_group', 'publish' );
-
-		foreach ( $field_groups as $group ) {
-			$fields = $group['data']['fields'] ?? array();
-
-			foreach ( $fields as $field ) {
-				if ( ( $field['name'] ?? '' ) === $field_name ) {
-					return $field;
-				}
-			}
-		}
-
-		return null;
+		return $fields;
 	}
 
 	/**

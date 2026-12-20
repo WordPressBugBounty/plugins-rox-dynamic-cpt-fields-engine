@@ -14,6 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+use RDCFE\ImportExport\Exporter;
 use RDCFE\REST\RestManager;
 
 /**
@@ -220,6 +221,13 @@ class AdminAssets {
 			'debugMode'    => defined( 'WP_DEBUG' ) && WP_DEBUG,
 			'isPro'        => $this->is_pro_active(),
 			'proFeatures'  => $this->get_pro_features(),
+			// Config types the export and import can handle on this site.
+			'exportTypes'  => Exporter::types(),
+			// Whether the active Pro uses the currency setting; an older one always prints "$".
+			'currencyFormat' => in_array( 'currency_format', (array) ( apply_filters( 'rdcfe_pro_features', array() )['settings'] ?? array() ), true ),
+			// What else the active Pro can do; an older one lacks the newer parts.
+			'textRepair'     => in_array( 'text_repair', (array) ( apply_filters( 'rdcfe_pro_features', array() )['settings'] ?? array() ), true ),
+			'iconField'      => in_array( 'icon', (array) ( apply_filters( 'rdcfe_pro_features', array() )['field_types'] ?? array() ), true ),
 			'upgradeUrl'   => $this->get_upgrade_url(),
 			'adminMenus'   => $this->get_admin_menus(),
 			'userRoles'    => $this->get_user_roles(),
@@ -481,6 +489,7 @@ class AdminAssets {
 				'repeater',
 				'wysiwyg',
 				'gallery',
+				'icon',
 				'datetime',
 				'time',
 				'color',

@@ -184,6 +184,22 @@ export function createEmptyAISchema(): AISchemaPayload {
 }
 
 /**
+ * Sample posts come grouped per post type; one flat row per post for the
+ * counter and the review card.
+ */
+export function flattenSamplePosts(
+  schema: Partial<AISchemaPayload> | null | undefined
+): Array<{ title: string; post_type: string }> {
+  const groups = Array.isArray(schema?.sample_posts) ? schema.sample_posts : [];
+  return groups.flatMap((group) => {
+    const posts = Array.isArray(group?.posts) ? (group.posts as Array<Record<string, unknown> | null>) : [];
+    return posts
+      .filter((post) => !!post?.title)
+      .map((post) => ({ title: String(post?.title), post_type: String(group.post_type ?? '') }));
+  });
+}
+
+/**
  * Count items across every slice of a schema — used by `DiffSummary`
  * and `ApplyButton` to show "creates 5 items" / disable when empty.
  */
@@ -196,6 +212,7 @@ export function countSchemaItems(schema: Partial<AISchemaPayload> | null | undef
     (schema.options_pages?.length ?? 0) +
     (schema.queries?.length ?? 0) +
     (schema.listings?.length ?? 0) +
-    (schema.relations?.length ?? 0)
+    (schema.relations?.length ?? 0) +
+    flattenSamplePosts(schema).length
   );
 }

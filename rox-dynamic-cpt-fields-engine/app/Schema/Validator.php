@@ -311,6 +311,11 @@ class Validator {
 			return $result;
 		}
 
+		// An HTML block (Pro) only shows content: it needs no name or label.
+		if ( 'html' === ( $field['type'] ?? '' ) ) {
+			return $result;
+		}
+
 		// Required: name.
 		if ( empty( $field['name'] ) ) {
 			$result->add_error( "{$path}.name", __( 'Field name is required.', 'rox-dynamic-cpt-fields-engine' ), 'required' );
@@ -348,6 +353,7 @@ class Validator {
 				'image',
 				'file',
 				'gallery',
+				'icon',
 				'relationship',
 				'taxonomy',
 				'user',
@@ -422,6 +428,98 @@ class Validator {
 			'options_page' => $this->validate_options_page( $config ),
 			default        => $this->validate_generic( $config ),
 		};
+	}
+
+	/**
+	 * Validate a configuration that is about to be saved.
+	 *
+	 * On top of `validate()`, refuses repeated field names and Group / Repeater
+	 * sub-fields that would lose their data. Kept out of `validate()` because that also runs when
+	 * saved post types and taxonomies are registered and on import: a config
+	 * saved before this check must keep working there.
+	 *
+	 * @param string               $config_type The configuration type.
+	 * @param array<string, mixed> $config The configuration to validate.
+	 * @return ValidationResult
+	 */
+	public function validate_for_save( string $config_type, array $config ): ValidationResult {
+		$result = $this->validate( $config_type, $config );
+		if ( ! $result->is_valid() ) {
+			return $result;
+		}
+
+		$key    = 'field_group' === $config_type ? 'fields' : 'meta_fields';
+		$fields = is_array( $config[ $key ] ?? null ) ? $config[ $key ] : array();
+
+		$this->check_repeated_names( $fields, $key, $result );
+
+		foreach ( $fields as $index => $field ) {
+			if ( is_array( $field ) && in_array( $field['type'] ?? '', array( 'group', 'repeater' ), true ) && is_array( $field['sub_fields'] ?? null ) ) {
+				$this->check_sub_fields( $field['sub_fields'], "{$key}.{$index}.sub_fields", $result );
+			}
+		}
+
+		return $result;
+	}
+
+	/**
+	 * Values are stored by name, so two fields with one name share one value.
+	 *
+	 * @param array<int|string, mixed> $fields Fields of one list.
+	 * @param string                   $path   Path for the messages.
+	 * @param ValidationResult         $result Receives the errors.
+	 * @return void
+	 */
+	private function check_repeated_names( array $fields, string $path, ValidationResult $result ): void {
+		$seen = array();
+
+		foreach ( $fields as $index => $field ) {
+			// Layout markers and HTML blocks store nothing.
+			if ( ! is_array( $field ) || 'field' !== ( $field['object_type'] ?? 'field' ) || 'html' === ( $field['type'] ?? '' ) ) {
+				continue;
+			}
+
+			$name = trim( (string) ( $field['name'] ?? '' ) );
+			if ( '' !== $name && isset( $seen[ $name ] ) ) {
+				$result->add_error(
+					"{$path}.{$index}.name",
+					sprintf(
+						/* translators: %s: field name */
+						__( 'Another field already uses the name "%s".', 'rox-dynamic-cpt-fields-engine' ),
+						$name
+					),
+					'duplicate_field_name'
+				);
+			}
+			$seen[ $name ] = true;
+		}
+	}
+
+	/**
+	 * Every sub-field needs a label and its own name.
+	 *
+	 * @param array<int|string, mixed> $sub_fields Sub-fields of one Group / Repeater.
+	 * @param string                   $path       Path for the messages.
+	 * @param ValidationResult         $result     Receives the errors.
+	 * @return void
+	 */
+	private function check_sub_fields( array $sub_fields, string $path, ValidationResult $result ): void {
+		$this->check_repeated_names( $sub_fields, $path, $result );
+
+		foreach ( $sub_fields as $index => $sub_field ) {
+			// An HTML block stores nothing.
+			if ( ! is_array( $sub_field ) || 'html' === ( $sub_field['type'] ?? '' ) ) {
+				continue;
+			}
+
+			if ( '' === trim( (string) ( $sub_field['label'] ?? '' ) ) ) {
+				$result->add_error( "{$path}.{$index}.label", __( 'Field label is required.', 'rox-dynamic-cpt-fields-engine' ), 'required' );
+			}
+
+			if ( '' === trim( (string) ( $sub_field['name'] ?? '' ) ) ) {
+				$result->add_error( "{$path}.{$index}.name", __( 'Field name is required.', 'rox-dynamic-cpt-fields-engine' ), 'required' );
+			}
+		}
 	}
 
 	/**

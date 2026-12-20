@@ -41,6 +41,10 @@ declare global {
         settings: string[];
         location_rules: string[];
       };
+      exportTypes?: string[];
+      currencyFormat?: boolean;
+      textRepair?: boolean;
+      iconField?: boolean;
       upgradeUrl?: string;
       adminMenus?: Array<{ value: string; label: string }>;
       userRoles?: Array<{ value: string; label: string }>;

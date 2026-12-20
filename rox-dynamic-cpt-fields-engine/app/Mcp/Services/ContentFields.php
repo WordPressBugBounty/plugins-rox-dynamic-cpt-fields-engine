@@ -842,6 +842,8 @@ class ContentFields {
 				return $many ? 'A list of Media Library image ids: [12, 15].' : 'One Media Library image id: 12.';
 			case 'file':
 				return 'One Media Library attachment id: 12.';
+			case 'icon':
+				return 'A Lucide icon name: "map-pin", or a Media Library image id: "12".';
 			case 'relationship':
 				return $many ? 'A list of post ids: [5, 9].' : 'One post id: 5.';
 			case 'user':

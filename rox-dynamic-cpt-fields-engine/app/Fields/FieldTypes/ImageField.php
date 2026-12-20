@@ -188,7 +188,9 @@ class ImageField extends AbstractFieldType {
 			return implode( ',', $valid );
 		}
 
-		return $valid[0] ?? 0;
+		// '' rather than 0 when there is no image: an empty value deletes
+		// the meta instead of storing 0.
+		return $valid[0] ?? '';
 	}
 
 	/**

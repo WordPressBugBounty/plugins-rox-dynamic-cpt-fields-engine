@@ -206,7 +206,7 @@ class FieldGroupsEndpoint extends RestController {
 		}
 
 		// Validate.
-		$validation = $this->validator->validate_field_group( $data );
+		$validation = $this->validator->validate_for_save( 'field_group', $data );
 
 		if ( ! $validation->is_valid() ) {
 			return $this->error( 'validation_failed', __( 'Validation failed.', 'rox-dynamic-cpt-fields-engine' ), 400, $validation->to_array() );
@@ -245,7 +245,7 @@ class FieldGroupsEndpoint extends RestController {
 		$title  = $body['title'] ?? null;
 		$status = $body['status'] ?? null;
 
-		$validation = $this->validator->validate_field_group( $data );
+		$validation = $this->validator->validate_for_save( 'field_group', $data );
 
 		if ( ! $validation->is_valid() ) {
 			return $this->error( 'validation_failed', __( 'Validation failed.', 'rox-dynamic-cpt-fields-engine' ), 400, $validation->to_array() );

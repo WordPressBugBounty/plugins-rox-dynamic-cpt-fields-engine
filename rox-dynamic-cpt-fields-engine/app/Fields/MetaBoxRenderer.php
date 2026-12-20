@@ -103,13 +103,12 @@ class MetaBoxRenderer {
 
 		$layout    = $this->parse_field_layout( $fields );
 		$sections  = $layout['sections'] ?? array();
-		$tab_type  = $layout['tab_type'] ?? 'horizontal';
 		$unique_id = 'rdcfe_metabox_' . sanitize_key( (string) ( $metabox['id'] ?? $field_group['id'] ?? 'group' ) );
 
 		// Reuses the CPT meta-fields wrapper classes so all width rules,
 		// borders, and spacing from rdcfe-cpt-layout.css apply automatically.
 		echo '<div class="' . esc_attr( implode( ' ', $wrapper_classes ) ) . '">';
-		$this->render_section_blocks( $sections, $tab_type, $unique_id, $post->ID );
+		$this->render_section_blocks( $sections, $unique_id, $post->ID );
 		echo '</div>';
 	}
 
@@ -122,12 +121,11 @@ class MetaBoxRenderer {
 	 * follow it. The returned layout is rendered by `render_section_blocks`.
 	 *
 	 * @param array<array<string, mixed>> $fields Flat field list.
-	 * @return array{type:string, tab_type:string, sections:array<int,array<string,mixed>>}
+	 * @return array{type:string, sections:array<int,array<string,mixed>>}
 	 */
 	private function parse_field_layout( array $fields ): array {
 		$layout = array(
 			'type'     => 'simple',
-			'tab_type' => 'horizontal',
 			'sections' => array(),
 		);
 
@@ -139,7 +137,6 @@ class MetaBoxRenderer {
 
 		$has_tabs       = false;
 		$has_accordions = false;
-		$first_tab      = null;
 
 		foreach ( $fields as $field ) {
 			$object_type = $field['object_type'] ?? 'field';
@@ -157,10 +154,6 @@ class MetaBoxRenderer {
 						'fields' => array(),
 					);
 
-					if ( null === $first_tab ) {
-						$first_tab          = $field;
-						$layout['tab_type'] = ( 'vertical' === ( $field['layout'] ?? 'horizontal' ) ) ? 'vertical' : 'horizontal';
-					}
 					break;
 
 				case 'accordion':
@@ -231,12 +224,11 @@ class MetaBoxRenderer {
 	 * configured in the metabox builder.
 	 *
 	 * @param array<int, array<string, mixed>> $sections  Parsed sections in document order.
-	 * @param string                           $tab_type  'horizontal'|'vertical' (applies to tab blocks only).
 	 * @param string                           $unique_id DOM-safe ID prefix.
 	 * @param int                              $post_id   The post ID.
 	 * @return void
 	 */
-	private function render_section_blocks( array $sections, string $tab_type, string $unique_id, int $post_id ): void {
+	private function render_section_blocks( array $sections, string $unique_id, int $post_id ): void {
 		$count       = count( $sections );
 		$index       = 0;
 		$block_index = 0;
@@ -258,7 +250,7 @@ class MetaBoxRenderer {
 					$run[] = $sections[ $index ];
 					++$index;
 				}
-				$this->render_tabs_block( $run, $tab_type, $unique_id . '_b' . $block_index, $post_id );
+				$this->render_tabs_block( $run, 'vertical' === ( $run[0]['tab']['layout'] ?? 'horizontal' ) ? 'vertical' : 'horizontal', $unique_id . '_b' . $block_index, $post_id );
 			} elseif ( 'accordion' === $section_type ) {
 				$run = array();
 				while ( $index < $count && 'accordion' === ( $sections[ $index ]['type'] ?? '' ) ) {
@@ -451,6 +443,13 @@ class MetaBoxRenderer {
 			return;
 		}
 
+		// Type not registered (Pro field with Pro off): no input, so the
+		// saved value cannot be overwritten on save.
+		if ( $this->registry->is_field_type_missing( $field ) ) {
+			$this->registry->render_missing_type_notice( $field );
+			return;
+		}
+
 		$type       = $field['type'] ?? 'text';
 		$field_type = $this->registry->get( $type );
 
@@ -500,8 +499,9 @@ class MetaBoxRenderer {
 		// them would create junk post_meta rows like `_rdcfe_meta_tab` or
 		// overwrite real user data with the marker's label string when
 		// the form payload happens to contain a key that matches the
-		// marker's `name`.
-		if ( ! $this->registry->is_field_storable( $field ) ) {
+		// marker's `name`. Fields whose type is missing (Pro field with
+		// Pro off) are skipped too, so their saved value stays as is.
+		if ( ! $this->registry->can_save_field( $field ) ) {
 			return;
 		}
 

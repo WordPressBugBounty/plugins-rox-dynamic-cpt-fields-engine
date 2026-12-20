@@ -125,10 +125,7 @@ class DeleteConfig extends AbstractConfigWriteAbility {
 				'status' => $recreate['status'],
 			),
 			'impact'      => $this->impact_delete( $type, $slug, $data, $id ),
-			'warnings'    => array_merge(
-				array( 'This cannot be undone from the trash: the configuration is deleted permanently. Disabling it with set-config-status is reversible.' ),
-				self::slug_mismatch( $stored )
-			),
+			'warnings'    => array( 'This cannot be undone from the trash: the configuration is deleted permanently. Disabling it with set-config-status is reversible.' ),
 			// The plan stands only while the saved configuration is the one shown.
 			'fingerprint' => md5( (string) wp_json_encode( array( $data, $title, $recreate['status'], $stored['updated_at'] ?? '' ) ) ),
 			'base'        => $base,

@@ -24,6 +24,7 @@ import {
   type QueryPreviewContext,
 } from '../services/api';
 import { __ } from '../lib/i18n';
+import { useProContext } from '../contexts/ProContext';
 
 export const LISTINGS_QUERY_KEY = ['listings'] as const;
 export const LISTING_COMPONENTS_KEY = ['listings', 'components'] as const;
@@ -196,6 +197,11 @@ function configToForm(config: ListingConfig): ListingFormData {
       override_post_types: Array.isArray(incoming.override_post_types)
         ? incoming.override_post_types
         : empty.override_post_types ?? [],
+      // Grids saved before this setting can hold the number in `posts_per_page`,
+      // which only counted without a saved query.
+      ...(listingType === 'grid'
+        ? { items_per_page: incoming.items_per_page ?? (incoming.query_id ? 0 : incoming.posts_per_page ?? 0) }
+        : {}),
     },
   };
 }
@@ -205,16 +211,19 @@ function configToForm(config: ListingConfig): ListingFormData {
 // =====================================================================
 
 export function useListings(status: 'all' | 'publish' | 'draft' = 'all') {
+  const { isPro } = useProContext();
   return useQuery({
     queryKey: [...LISTINGS_QUERY_KEY, 'list', status],
     queryFn: async () => {
       const response = await listingsApi.getAll(status);
       return response.data;
     },
+    enabled: isPro, // Pro-only route
   });
 }
 
 export function useListing(id: number | null) {
+  const { isPro } = useProContext();
   return useQuery({
     queryKey: [...LISTINGS_QUERY_KEY, 'single', id],
     queryFn: async () => {
@@ -225,18 +234,20 @@ export function useListing(id: number | null) {
         form: configToForm(response.data),
       };
     },
-    enabled: !!id,
+    enabled: isPro && !!id,
   });
 }
 
 /** Templates only — feeds the Grid builder's template picker. */
 export function useListingTemplates() {
+  const { isPro } = useProContext();
   return useQuery({
     queryKey: [...LISTINGS_QUERY_KEY, 'templates'],
     queryFn: async () => {
       const response = await listingsApi.getTemplates();
       return response.data;
     },
+    enabled: isPro,
   });
 }
 
@@ -245,12 +256,14 @@ export function useListingTemplates() {
  * only changes when a Pro add-on is activated/deactivated.
  */
 export function useListingComponents() {
+  const { isPro } = useProContext();
   return useQuery({
     queryKey: LISTING_COMPONENTS_KEY,
     queryFn: async () => {
       const response = await listingsApi.getComponents();
       return response.data.components;
     },
+    enabled: isPro,
     staleTime: 60_000,
   });
 }
@@ -259,12 +272,14 @@ export function useListingComponents() {
  * dynamic source catalog for hierarchical field pickers.
  */
 export function useDynamicSources() {
+  const { isPro } = useProContext();
   return useQuery({
     queryKey: LISTING_DYNAMIC_SOURCES_KEY,
     queryFn: async () => {
       const response = await listingsApi.getDynamicSources();
       return response.data;
     },
+    enabled: isPro,
     staleTime: 60_000,
   });
 }

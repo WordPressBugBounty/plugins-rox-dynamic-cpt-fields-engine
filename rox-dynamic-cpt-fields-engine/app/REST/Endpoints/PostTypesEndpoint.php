@@ -210,7 +210,7 @@ class PostTypesEndpoint extends RestController {
 		$status = $body['status'] ?? 'publish';
 
 		// Validate configuration.
-		$validation = $this->validator->validate_post_type( $data );
+		$validation = $this->validator->validate_for_save( 'post_type', $data );
 
 		if ( ! $validation->is_valid() ) {
 			return $this->error(
@@ -271,7 +271,7 @@ class PostTypesEndpoint extends RestController {
 		$status = $body['status'] ?? null;
 
 		// Validate configuration.
-		$validation = $this->validator->validate_post_type( $data );
+		$validation = $this->validator->validate_for_save( 'post_type', $data );
 
 		if ( ! $validation->is_valid() ) {
 			return $this->error(
@@ -383,7 +383,7 @@ class PostTypesEndpoint extends RestController {
 
 		$data = $body['data'] ?? $body;
 
-		$validation = $this->validator->validate_post_type( $data );
+		$validation = $this->validator->validate_for_save( 'post_type', $data );
 
 		return $this->success( $validation->to_array() );
 	}

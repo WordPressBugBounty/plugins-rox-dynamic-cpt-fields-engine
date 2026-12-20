@@ -55,7 +55,7 @@ class UpdateConfig extends AbstractConfigWriteAbility {
 	 * @return string
 	 */
 	public function description(): string {
-		return 'Changes a saved configuration. Send only what changes in `changes`: every other setting is kept as saved. An object such as labels or rewrite is merged key by key, so {"labels": {"menu_name": "Books"}} changes only that label. A key set to null is removed, at any depth; an empty object {} changes nothing (send null to remove the whole object). For a type that shows a name from its data (for example data.title of a field group or data.page_title of an options page), a new `title` also renames it, and a new value for that key alone renames the title too. A list (such as fields, meta_fields or supports) is replaced as a whole, so send the full new list; removed fields are pointed out. `title` and `status` can be changed too. Works in two calls: the first returns a preview with before and after for every changed key, side effects, warnings and a confirm_token, and saves nothing. Show that to the user; if they agree, call again with the same arguments plus confirm_token. If the configuration is changed by someone else in between, the token stops working and you preview again. Use get-config first to see what is saved.';
+		return 'Changes a saved configuration. Send only what changes in `changes`: every other setting is kept as saved. An object such as labels or rewrite is merged key by key, so {"labels": {"menu_name": "Books"}} changes only that label. A key set to null is removed, at any depth; an empty object {} changes nothing (send null to remove the whole object). For a type that shows a name from its data (for example data.title of a field group or data.page_title of an options page), a new `title` also renames it, and a new value for that key alone renames the title too. A list (such as fields, meta_fields or supports) is replaced as a whole, so send the full new list; removed fields and sub-fields, and changed field types, are pointed out. `title` and `status` can be changed too. Works in two calls: the first returns a preview with before and after for every changed key, side effects, warnings and a confirm_token, and saves nothing. Show that to the user; if they agree, call again with the same arguments plus confirm_token. If the configuration is changed by someone else in between, the token stops working and you preview again. Use get-config first to see what is saved.';
 	}
 
 	/**
@@ -169,13 +169,13 @@ class UpdateConfig extends AbstractConfigWriteAbility {
 			$new_title = trim( $changes[ $heading ] );
 		}
 
-		// The repository keeps stored meta_fields when the new value is missing or empty.
+		// The repository keeps stored meta_fields when the new data does not mention them.
 		// Apply its own rule here, so the preview matches what will really be saved.
 		$kept = ConfigRepository::keep_meta_fields( $before, $after );
 
 		if ( $kept !== $after ) {
 			$after      = $kept;
-			$warnings[] = 'meta_fields cannot be emptied by an update: the saved fields are kept. Remove fields by sending the list without them, keeping at least one.';
+			$warnings[] = 'meta_fields cannot be removed with null: the saved fields are kept. Send [] to remove every field.';
 		}
 
 		$validation = $this->validate_data( $type, $after );
@@ -189,7 +189,6 @@ class UpdateConfig extends AbstractConfigWriteAbility {
 		$old_title  = (string) ( $stored['title'] ?? '' );
 		$old_status = (string) ( $stored['status'] ?? '' );
 		$old_slug   = self::registered_slug( $stored );
-		$warnings   = array_merge( $warnings, self::slug_mismatch( $stored ) );
 		$new_slug   = (string) ( $after['slug'] ?? $old_slug );
 		$impact     = array();
 
@@ -206,13 +205,21 @@ class UpdateConfig extends AbstractConfigWriteAbility {
 				);
 			}
 
-			$conflict = $this->slug_conflict( $new_slug, $id );
+			$problem = $this->slug_problem( $new_slug );
 
-			if ( null !== $conflict ) {
-				return new WP_Error( 'rdcfe_mcp_slug_taken', __( 'Nothing was saved.', 'rox-dynamic-cpt-fields-engine' ) . ' ' . $conflict );
+			if ( null !== $problem ) {
+				return new WP_Error( 'rdcfe_mcp_slug_taken', __( 'Nothing was saved.', 'rox-dynamic-cpt-fields-engine' ) . ' ' . $problem );
 			}
 
 			$impact = array_merge( $impact, $this->impact_slug_change( $type, $old_slug, $new_slug, $id ) );
+		}
+
+		$old_menu = (string) ( $before['menu_slug'] ?? '' );
+		$new_menu = (string) ( $after['menu_slug'] ?? '' );
+
+		if ( 'options_page' === $type && '' !== $old_menu && $old_menu !== $new_menu ) {
+			$impact[]   = sprintf( 'The admin page moves from "%1$s" to "%2$s", and its saved values move with it (unless values are already saved under "%2$s").', $old_menu, $new_menu );
+			$warnings[] = sprintf( 'Theme or plugin code that reads this page by its menu slug (for example rdcfe_get_field( \'name\', \'%s\' )) has to be changed to the new one.', $old_menu );
 		}
 
 		$diff = $this->diff( $before, $after, $warnings );
@@ -330,7 +337,7 @@ class UpdateConfig extends AbstractConfigWriteAbility {
 	 *
 	 * @param array<string, mixed> $before   Saved data.
 	 * @param array<string, mixed> $after    Data to save.
-	 * @param array<int, string>   $warnings Warnings, added to when fields are removed.
+	 * @param array<int, string>   $warnings Warnings, added to when saved values are at risk.
 	 * @return array<string, mixed>
 	 */
 	private function diff( array $before, array $after, array &$warnings ): array {
@@ -356,6 +363,22 @@ class UpdateConfig extends AbstractConfigWriteAbility {
 					);
 				}
 
+				// Unlike a main field, whose value stays in its own row, a
+				// sub-field is only kept inside the saved rows of its parent.
+				if ( ! empty( $diff[ $key ]['sub_fields_removed'] ) ) {
+					$warnings[] = sprintf(
+						'Data loss: removes or renames the sub-field(s) %s. Their saved values can no longer be edited, and are deleted from each item the next time it is saved. To rename what people see, change only the label and keep the name.',
+						implode( ', ', $diff[ $key ]['sub_fields_removed'] )
+					);
+				}
+
+				if ( ! empty( $diff[ $key ]['type_changed'] ) ) {
+					$warnings[] = sprintf(
+						'Changes the type of %s. Values already saved may not fit the new type, and can be changed or cleared the next time an item is saved.',
+						implode( ', ', $diff[ $key ]['type_changed'] )
+					);
+				}
+
 				continue;
 			}
 
@@ -369,18 +392,19 @@ class UpdateConfig extends AbstractConfigWriteAbility {
 	}
 
 	/**
-	 * Added, removed and changed fields, by field name.
+	 * Added, removed and changed fields, by field name. Sub-fields are written
+	 * as `parent.name`; their keys and `type_changed` are only there when used.
 	 *
 	 * @param array<int, mixed> $old Saved fields.
 	 * @param array<int, mixed> $new New fields.
-	 * @return array{added: array<int, string>, removed: array<int, string>, changed: array<int, string>}
+	 * @return array<string, array<int, string>>
 	 */
 	private function field_list_diff( array $old, array $new ): array {
 		$index = static function ( array $fields ): array {
 			$out = array();
 
 			foreach ( $fields as $position => $field ) {
-				$name         = is_array( $field ) ? (string) ( $field['name'] ?? $field['id'] ?? '#' . $position ) : '#' . $position;
+				$name         = is_array( $field ) ? (string) ( ( $field['name'] ?? '' ) ?: ( $field['key'] ?? '' ) ?: ( $field['id'] ?? '#' . $position ) ) : '#' . $position;
 				$out[ $name ] = $field;
 			}
 
@@ -390,10 +414,12 @@ class UpdateConfig extends AbstractConfigWriteAbility {
 		$old_fields = $index( $old );
 		$new_fields = $index( $new );
 		$changed    = array();
+		$details    = array();
 
 		foreach ( array_intersect_key( $new_fields, $old_fields ) as $name => $field ) {
 			if ( wp_json_encode( $field ) !== wp_json_encode( $old_fields[ $name ] ) ) {
 				$changed[] = (string) $name;
+				$details   = array_merge_recursive( $details, $this->field_details( (string) $name, (array) $old_fields[ $name ], (array) $field, $index ) );
 			}
 		}
 
@@ -401,6 +427,45 @@ class UpdateConfig extends AbstractConfigWriteAbility {
 			'added'   => array_map( 'strval', array_keys( array_diff_key( $new_fields, $old_fields ) ) ),
 			'removed' => array_map( 'strval', array_keys( array_diff_key( $old_fields, $new_fields ) ) ),
 			'changed' => $changed,
+		) + $details;
+	}
+
+	/**
+	 * What changed inside one field that can affect its saved values.
+	 *
+	 * @param string               $name  Field name.
+	 * @param array<string, mixed> $old   Saved field.
+	 * @param array<string, mixed> $new   New field.
+	 * @param callable             $index Keys a field list by name.
+	 * @return array<string, array<int, string>>
+	 */
+	private function field_details( string $name, array $old, array $new, callable $index ): array {
+		$old_type = (string) ( $old['type'] ?? 'text' );
+		$new_type = (string) ( $new['type'] ?? 'text' );
+
+		// The whole value is at risk then, so sub-fields need no line of their own.
+		if ( $old_type !== $new_type ) {
+			return array( 'type_changed' => array( "{$name} ({$old_type} → {$new_type})" ) );
+		}
+
+		if ( ! in_array( $new_type, array( 'group', 'repeater' ), true ) ) {
+			return array();
+		}
+
+		// An HTML block stores nothing, so it cannot lose anything.
+		$stores   = static fn( $sub ): bool => is_array( $sub ) && 'html' !== ( $sub['type'] ?? '' );
+		$old_subs = $index( array_filter( (array) ( $old['sub_fields'] ?? array() ), $stores ) );
+		$new_subs = $index( array_filter( (array) ( $new['sub_fields'] ?? array() ), $stores ) );
+		$path     = static fn( $sub ): string => "{$name}.{$sub}";
+		$out      = array(
+			'sub_fields_added'   => array_map( $path, array_keys( array_diff_key( $new_subs, $old_subs ) ) ),
+			'sub_fields_removed' => array_map( $path, array_keys( array_diff_key( $old_subs, $new_subs ) ) ),
 		);
+
+		foreach ( array_intersect_key( $new_subs, $old_subs ) as $sub => $sub_field ) {
+			$out = array_merge_recursive( $out, $this->field_details( $path( $sub ), (array) $old_subs[ $sub ], (array) $sub_field, $index ) );
+		}
+
+		return array_filter( $out );
 	}
 }

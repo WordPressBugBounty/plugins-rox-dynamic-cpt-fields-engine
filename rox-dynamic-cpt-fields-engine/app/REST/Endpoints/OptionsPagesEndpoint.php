@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace RDCFE\REST\Endpoints;
 
 use RDCFE\REST\RestController;
+use RDCFE\Config\ConfigPostType;
 use RDCFE\Config\ConfigRepository;
 use RDCFE\Schema\Validator;
 use WP_REST_Request;
@@ -207,6 +208,39 @@ class OptionsPagesEndpoint extends RestController {
 	}
 
 	/**
+	 * Error when another options page has this menu slug. Two pages with one menu slug
+	 * are one admin page, and share their saved values.
+	 *
+	 * @param mixed    $data       Options page data.
+	 * @param int|null $exclude_id The page being saved.
+	 * @return WP_REST_Response|WP_Error|null
+	 */
+	private function menu_slug_error( mixed $data, ?int $exclude_id = null ): WP_REST_Response|WP_Error|null {
+		$menu_slug = is_array( $data ) ? (string) ( $data['menu_slug'] ?? '' ) : '';
+
+		return '' !== $menu_slug && in_array( $menu_slug, $this->menu_slugs( $exclude_id ), true )
+			? $this->error( 'duplicate_menu_slug', __( 'Another options page already uses this menu slug.', 'rox-dynamic-cpt-fields-engine' ), 409 )
+			: null;
+	}
+
+	/**
+	 * Menu slugs of the saved options pages.
+	 *
+	 * @param int|null $exclude_id Page to leave out.
+	 * @return array<int, string>
+	 */
+	private function menu_slugs( ?int $exclude_id = null ): array {
+		$slugs = array();
+		foreach ( $this->repository->get_all( 'options_page' ) as $page ) {
+			if ( $exclude_id !== (int) $page['id'] ) {
+				$slugs[] = (string) ( $page['data']['menu_slug'] ?? '' );
+			}
+		}
+
+		return $slugs;
+	}
+
+	/**
 	 * Create a new options page.
 	 *
 	 * @param WP_REST_Request $request The request object.
@@ -231,10 +265,15 @@ class OptionsPagesEndpoint extends RestController {
 		$status = $body['status'] ?? 'publish';
 
 		// Validate.
-		$validation = $this->validator->validate_options_page( $data );
+		$validation = $this->validator->validate_for_save( 'options_page', $data );
 
 		if ( ! $validation->is_valid() ) {
 			return $this->error( 'validation_failed', __( 'Validation failed.', 'rox-dynamic-cpt-fields-engine' ), 400, $validation->to_array() );
+		}
+
+		$taken = $this->menu_slug_error( $data );
+		if ( null !== $taken ) {
+			return $taken;
 		}
 
 		$result = $this->repository->create( 'options_page', $title, $data, $status );
@@ -286,10 +325,16 @@ class OptionsPagesEndpoint extends RestController {
 		$title  = $body['title'] ?? null;
 		$status = $body['status'] ?? null;
 
-		$validation = $this->validator->validate_options_page( $data );
+		$validation = $this->validator->validate_for_save( 'options_page', $data );
 
 		if ( ! $validation->is_valid() ) {
 			return $this->error( 'validation_failed', __( 'Validation failed.', 'rox-dynamic-cpt-fields-engine' ), 400, $validation->to_array() );
+		}
+
+		// Pages that already share one can still be saved: only a new slug is checked.
+		$taken = ( $data['menu_slug'] ?? '' ) === ( $existing['data']['menu_slug'] ?? '' ) ? null : $this->menu_slug_error( $data, $id );
+		if ( null !== $taken ) {
+			return $taken;
 		}
 
 		$result = $this->repository->update( $id, $data, $title, $status );
@@ -372,6 +417,19 @@ class OptionsPagesEndpoint extends RestController {
 
 		if ( is_wp_error( $result ) ) {
 			return $this->error( $result->get_error_code(), $result->get_error_message(), $result->get_error_data()['status'] ?? 400 );
+		}
+
+		// The copy is its own admin page with its own values. Saved under the new menu
+		// slug straight away, so the values of the original are not moved to it.
+		$copy = $this->repository->get( $result );
+		$slug = (string) ( $copy['data']['menu_slug'] ?? '' );
+		if ( '' !== $slug ) {
+			$taken = $this->menu_slugs( $result );
+			for ( $n = 2; in_array( "{$slug}-{$n}", $taken, true ); $n++ ) {
+				continue;
+			}
+			$copy['data']['menu_slug'] = "{$slug}-{$n}";
+			update_post_meta( $result, ConfigPostType::META_CONFIG_DATA, wp_slash( wp_json_encode( $copy['data'], JSON_UNESCAPED_UNICODE ) ) );
 		}
 
 		return $this->success( $this->repository->get( $result ), 201 );

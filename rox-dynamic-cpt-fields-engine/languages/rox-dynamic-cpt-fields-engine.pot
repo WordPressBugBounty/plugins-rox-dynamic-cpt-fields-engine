@@ -2,14 +2,14 @@
 # This file is distributed under the GPL v2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Dynamic Fields Engine 1.2.4\n"
+"Project-Id-Version: Dynamic Fields Engine 1.2.5\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/rox-dynamic-cpt-fields-engine\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-10T12:00:59+00:00\n"
+"POT-Creation-Date: 2026-12-20T14:26:42+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: rox-dynamic-cpt-fields-engine\n"
@@ -40,64 +40,64 @@ msgstr ""
 msgid "https://wpmet.com"
 msgstr ""
 
-#: app/Admin/AdminAssets.php:152
+#: app/Admin/AdminAssets.php:153
 msgid "RDCFE: Admin assets not found. Please run `npm run build` in the assets/admin directory."
 msgstr ""
 
-#: app/Admin/AdminAssets.php:253
+#: app/Admin/AdminAssets.php:261
 msgid "Top Level Menu"
 msgstr ""
 
-#: app/Admin/AdminAssets.php:259
+#: app/Admin/AdminAssets.php:267
 #: app/Admin/AdminMenu.php:44
 #: app/Admin/AdminMenu.php:154
 msgid "Dashboard"
 msgstr ""
 
-#: app/Admin/AdminAssets.php:260
+#: app/Admin/AdminAssets.php:268
 msgid "Posts"
 msgstr ""
 
-#: app/Admin/AdminAssets.php:261
+#: app/Admin/AdminAssets.php:269
 msgid "Media"
 msgstr ""
 
-#: app/Admin/AdminAssets.php:262
+#: app/Admin/AdminAssets.php:270
 msgid "Pages"
 msgstr ""
 
-#: app/Admin/AdminAssets.php:263
+#: app/Admin/AdminAssets.php:271
 msgid "Comments"
 msgstr ""
 
-#: app/Admin/AdminAssets.php:264
+#: app/Admin/AdminAssets.php:272
 msgid "Appearance"
 msgstr ""
 
-#: app/Admin/AdminAssets.php:265
+#: app/Admin/AdminAssets.php:273
 msgid "Plugins"
 msgstr ""
 
-#: app/Admin/AdminAssets.php:266
+#: app/Admin/AdminAssets.php:274
 msgid "Users"
 msgstr ""
 
-#: app/Admin/AdminAssets.php:267
+#: app/Admin/AdminAssets.php:275
 msgid "Tools"
 msgstr ""
 
-#: app/Admin/AdminAssets.php:268
+#: app/Admin/AdminAssets.php:276
 #: app/Admin/AdminMenu.php:99
-#: app/Admin/OptionsPageRegistrar.php:652
-#: app/Fields/CPTMetaFieldsManager.php:250
+#: app/Admin/OptionsPageRegistrar.php:679
+#: app/Fields/CPTMetaFieldsManager.php:253
 msgid "Settings"
 msgstr ""
 
-#: app/Admin/AdminAssets.php:347
+#: app/Admin/AdminAssets.php:355
 msgid "All"
 msgstr ""
 
-#: app/Admin/AdminAssets.php:414
+#: app/Admin/AdminAssets.php:422
 msgid "Any role"
 msgstr ""
 
@@ -156,11 +156,11 @@ msgid "Options"
 msgstr ""
 
 #: app/Admin/OptionsPageRegistrar.php:285
-#: app/REST/Endpoints/OptionsPagesEndpoint.php:167
-#: app/REST/Endpoints/OptionsPagesEndpoint.php:281
+#: app/REST/Endpoints/OptionsPagesEndpoint.php:168
 #: app/REST/Endpoints/OptionsPagesEndpoint.php:320
-#: app/REST/Endpoints/OptionsPagesEndpoint.php:349
-#: app/REST/Endpoints/OptionsPagesEndpoint.php:396
+#: app/REST/Endpoints/OptionsPagesEndpoint.php:365
+#: app/REST/Endpoints/OptionsPagesEndpoint.php:394
+#: app/REST/Endpoints/OptionsPagesEndpoint.php:454
 msgid "Options page not found."
 msgstr ""
 
@@ -181,56 +181,68 @@ msgstr ""
 msgid "Security check failed. Please reload the page and try again."
 msgstr ""
 
-#: app/Admin/OptionsPageRegistrar.php:326
+#: app/Admin/OptionsPageRegistrar.php:341
 msgid "Settings saved successfully."
 msgstr ""
 
-#: app/Admin/OptionsPageRegistrar.php:336
+#: app/Admin/OptionsPageRegistrar.php:351
 msgid "Failed to save settings. Please try again."
 msgstr ""
 
-#: app/Admin/OptionsPageRegistrar.php:434
+#: app/Admin/OptionsPageRegistrar.php:458
 msgid "Options Page Not Found"
 msgstr ""
 
-#: app/Admin/OptionsPageRegistrar.php:454
+#: app/Admin/OptionsPageRegistrar.php:478
 msgid "Save Settings"
 msgstr ""
 
-#: app/Admin/OptionsPageRegistrar.php:488
+#: app/Admin/OptionsPageRegistrar.php:512
 msgid "Manage settings and configure values for this page."
 msgstr ""
 
-#: app/Admin/OptionsPageRegistrar.php:618
+#: app/Admin/OptionsPageRegistrar.php:643
 msgid "No Fields Configured"
 msgstr ""
 
-#: app/Admin/OptionsPageRegistrar.php:619
+#: app/Admin/OptionsPageRegistrar.php:644
 msgid "Add meta fields to this options page or attach field groups with \"Options Page\" location rules."
 msgstr ""
 
-#: app/Admin/OptionsPageRegistrar.php:622
+#: app/Admin/OptionsPageRegistrar.php:648
 msgid "Edit Options Page"
 msgstr ""
 
-#: app/Admin/OptionsPageRegistrar.php:625
+#: app/Admin/OptionsPageRegistrar.php:652
 msgid "Create Field Group"
 msgstr ""
 
-#: app/Admin/OptionsPageRegistrar.php:1129
-#: app/Fields/CPTMetaFieldsManager.php:539
-#: app/Fields/FieldGroupManager.php:1124
-#: app/Fields/MetaBoxRenderer.php:339
-#: app/Fields/TaxonomyMetaFieldsManager.php:603
+#: app/Admin/OptionsPageRegistrar.php:1117
+#: app/Fields/CPTMetaFieldsManager.php:533
+#: app/Fields/FieldGroupManager.php:1017
+#: app/Fields/MetaBoxRenderer.php:331
+#: app/Fields/TaxonomyMetaFieldsManager.php:593
 msgid "Tab"
 msgstr ""
 
-#: app/Admin/OptionsPageRegistrar.php:1202
-#: app/Fields/CPTMetaFieldsManager.php:601
-#: app/Fields/FieldGroupManager.php:1186
-#: app/Fields/MetaBoxRenderer.php:401
-#: app/Fields/TaxonomyMetaFieldsManager.php:666
+#: app/Admin/OptionsPageRegistrar.php:1190
+#: app/Fields/CPTMetaFieldsManager.php:595
+#: app/Fields/FieldGroupManager.php:1079
+#: app/Fields/MetaBoxRenderer.php:393
+#: app/Fields/TaxonomyMetaFieldsManager.php:656
 msgid "Section"
+msgstr ""
+
+#: app/Admin/RestFieldsNotice.php:68
+msgid "Dynamic Fields Engine: choose which fields to show in the REST API"
+msgstr ""
+
+#: app/Admin/RestFieldsNotice.php:69
+msgid "The \"Show in REST API\" option of a field now works. It was on for the fields below, so the update turned it off to keep their values private. Turn it on for the fields you want to share."
+msgstr ""
+
+#: app/Admin/RestFieldsNotice.php:89
+msgid "OK, got it"
 msgstr ""
 
 #: app/Config/ConfigPostType.php:79
@@ -305,80 +317,80 @@ msgstr ""
 msgid "The last known valid configuration snapshot."
 msgstr ""
 
-#: app/Config/ConfigRepository.php:71
+#: app/Config/ConfigRepository.php:87
 msgid "Invalid configuration type."
 msgstr ""
 
-#: app/Config/ConfigRepository.php:83
-#: app/Config/ConfigRepository.php:240
+#: app/Config/ConfigRepository.php:99
+#: app/Config/ConfigRepository.php:268
 msgid "A configuration with this slug already exists."
 msgstr ""
 
-#: app/Config/ConfigRepository.php:228
-#: app/Config/ConfigRepository.php:312
-#: app/Config/ConfigRepository.php:357
-#: app/Config/ConfigRepository.php:411
+#: app/Config/ConfigRepository.php:256
+#: app/Config/ConfigRepository.php:350
+#: app/Config/ConfigRepository.php:395
+#: app/Config/ConfigRepository.php:449
 msgid "Configuration not found."
 msgstr ""
 
-#: app/Config/ConfigRepository.php:325
+#: app/Config/ConfigRepository.php:363
 msgid "Failed to delete configuration."
 msgstr ""
 
-#: app/Config/ConfigRepository.php:365
+#: app/Config/ConfigRepository.php:403
 msgid "Invalid status. Must be \"publish\" or \"draft\"."
 msgstr ""
 
-#: app/Fields/CPTMetaFieldsManager.php:129
-#: app/Fields/FieldGroupManager.php:158
+#: app/Fields/CPTMetaFieldsManager.php:126
+#: app/Fields/FieldGroupManager.php:155
 msgid "Validation Error: Please fix the following issues:"
 msgstr ""
 
-#: app/Fields/CPTMetaFieldsManager.php:398
-#: app/Fields/TaxonomyMetaFieldsManager.php:426
+#: app/Fields/CPTMetaFieldsManager.php:394
+#: app/Fields/TaxonomyMetaFieldsManager.php:417
 msgid "No fields configured."
 msgstr ""
 
-#: app/Fields/CPTMetaFieldsManager.php:1032
+#: app/Fields/CPTMetaFieldsManager.php:1033
 #: app/Fields/FieldTypes/ToggleField.php:53
-#: app/Fields/TaxonomyMetaFieldsManager.php:1068
+#: app/Fields/TaxonomyMetaFieldsManager.php:1065
 msgid "On"
 msgstr ""
 
-#: app/Fields/CPTMetaFieldsManager.php:1033
+#: app/Fields/CPTMetaFieldsManager.php:1034
 #: app/Fields/FieldTypes/ToggleField.php:54
-#: app/Fields/TaxonomyMetaFieldsManager.php:1069
+#: app/Fields/TaxonomyMetaFieldsManager.php:1066
 msgid "Off"
 msgstr ""
 
-#: app/Fields/CPTMetaFieldsManager.php:1064
-#: app/Fields/CPTMetaFieldsManager.php:1105
+#: app/Fields/CPTMetaFieldsManager.php:1065
+#: app/Fields/CPTMetaFieldsManager.php:1106
 #: app/Fields/FieldAssetsManager.php:139
 #: app/Fields/FieldTypes/FileField.php:87
 #: app/Fields/FieldTypes/ImageField.php:137
 #: app/Fields/FieldTypes/ImageField.php:161
-#: app/Fields/TaxonomyMetaFieldsManager.php:1100
-#: app/Fields/TaxonomyMetaFieldsManager.php:1141
+#: app/Fields/TaxonomyMetaFieldsManager.php:1097
+#: app/Fields/TaxonomyMetaFieldsManager.php:1138
 msgid "Remove"
 msgstr ""
 
-#: app/Fields/CPTMetaFieldsManager.php:1076
+#: app/Fields/CPTMetaFieldsManager.php:1077
 #: app/Fields/FieldAssetsManager.php:136
 #: app/Fields/FieldTypes/ImageField.php:156
-#: app/Fields/TaxonomyMetaFieldsManager.php:1112
+#: app/Fields/TaxonomyMetaFieldsManager.php:1109
 msgid "Select Image"
 msgstr ""
 
-#: app/Fields/CPTMetaFieldsManager.php:1102
+#: app/Fields/CPTMetaFieldsManager.php:1103
 #: app/Fields/FieldAssetsManager.php:140
 #: app/Fields/FieldTypes/FileField.php:84
-#: app/Fields/TaxonomyMetaFieldsManager.php:1138
+#: app/Fields/TaxonomyMetaFieldsManager.php:1135
 msgid "Select File"
 msgstr ""
 
 #. translators: %s: field label
-#: app/Fields/CPTMetaFieldsManager.php:1358
-#: app/Fields/FieldGroupManager.php:399
+#: app/Fields/CPTMetaFieldsManager.php:1361
+#: app/Fields/FieldGroupManager.php:409
 #: app/Fields/FieldTypes/AbstractFieldType.php:117
 #: app/Mcp/Services/ContentFields.php:474
 #: app/Mcp/Services/ContentFields.php:498
@@ -387,8 +399,8 @@ msgid "%s is required."
 msgstr ""
 
 #. translators: %s: field label
-#: app/Fields/CPTMetaFieldsManager.php:1375
-#: app/Fields/FieldGroupManager.php:414
+#: app/Fields/CPTMetaFieldsManager.php:1378
+#: app/Fields/FieldGroupManager.php:424
 #: app/Fields/FieldTypes/UrlField.php:134
 #: app/Mcp/Services/ContentFields.php:529
 #, php-format
@@ -396,8 +408,8 @@ msgid "%s must be a valid URL."
 msgstr ""
 
 #. translators: %s: field label
-#: app/Fields/CPTMetaFieldsManager.php:1384
-#: app/Fields/FieldGroupManager.php:423
+#: app/Fields/CPTMetaFieldsManager.php:1387
+#: app/Fields/FieldGroupManager.php:433
 #: app/Fields/FieldTypes/EmailField.php:116
 #: app/Mcp/Services/ContentFields.php:534
 #, php-format
@@ -465,19 +477,31 @@ msgstr ""
 msgid "Drag to reorder"
 msgstr ""
 
-#: app/Fields/FieldGroupManager.php:215
+#: app/Fields/FieldGroupManager.php:218
 msgid "Fields"
 msgstr ""
 
 #. translators: %s: field label
-#: app/Fields/FieldGroupManager.php:432
+#: app/Fields/FieldGroupManager.php:442
 #: app/Fields/FieldTypes/DateField.php:199
 #, php-format
 msgid "%s must be a valid date."
 msgstr ""
 
-#: app/Fields/FieldGroupManager.php:867
+#: app/Fields/FieldGroupManager.php:768
 msgid "Custom Fields"
+msgstr ""
+
+#. translators: %s: field type, e.g. repeater
+#: app/Fields/FieldTypeRegistry.php:261
+#, php-format
+msgid "This field uses the \"%s\" field type, which needs Dynamic Fields Engine Pro. Activate Pro to edit it. The saved value is kept."
+msgstr ""
+
+#. translators: %s: field type
+#: app/Fields/FieldTypeRegistry.php:266
+#, php-format
+msgid "This field uses the \"%s\" field type, which is not available. The plugin that adds it may be inactive, or the type was mistyped. Change the field's type to edit it. The saved value is kept."
 msgstr ""
 
 #: app/Fields/FieldTypes/AbstractFieldType.php:118
@@ -614,92 +638,102 @@ msgstr ""
 msgid "The new slug conflicts with another row in this import file."
 msgstr ""
 
-#: app/ImportExport/DiffGenerator.php:64
+#: app/ImportExport/DiffGenerator.php:65
 msgid "Validation failed. Fix errors before reviewing the diff."
 msgstr ""
 
-#: app/ImportExport/DiffGenerator.php:93
+#: app/ImportExport/DiffGenerator.php:94
 msgid "Diff ready."
 msgstr ""
 
-#: app/ImportExport/Importer.php:79
+#: app/ImportExport/Importer.php:82
 msgid "Validation failed. Please check the errors below."
 msgstr ""
 
-#: app/ImportExport/Importer.php:86
+#: app/ImportExport/Importer.php:89
 msgid "Validation successful. Data is ready for import."
 msgstr ""
 
 #. translators: %d: number of items
-#: app/ImportExport/Importer.php:113
+#: app/ImportExport/Importer.php:123
 #, php-format
 msgid "Successfully imported %d configuration(s)."
 msgstr ""
 
-#: app/ImportExport/Importer.php:117
+#: app/ImportExport/Importer.php:127
 msgid "Some items could not be imported. Please check the details below."
 msgstr ""
 
-#: app/ImportExport/Importer.php:239
+#: app/ImportExport/Importer.php:370
 msgid "Invalid JSON format. Please check your file and try again."
 msgstr ""
 
-#: app/ImportExport/ImportValidator.php:115
+#: app/ImportExport/ImportValidator.php:123
 msgid "This file was not exported from Dynamic CPT Fields Engine."
 msgstr ""
 
-#: app/ImportExport/ImportValidator.php:120
+#: app/ImportExport/ImportValidator.php:128
 msgid "Import file is missing configuration data."
 msgstr ""
 
-#: app/ImportExport/ImportValidator.php:125
+#: app/ImportExport/ImportValidator.php:133
 msgid "Import file contains no configurations to import."
 msgstr ""
 
-#: app/ImportExport/ImportValidator.php:140
+#: app/ImportExport/ImportValidator.php:148
 msgid "Export version not specified. Some features may not import correctly."
 msgstr ""
 
 #. translators: %s: version number
-#: app/ImportExport/ImportValidator.php:151
+#: app/ImportExport/ImportValidator.php:159
 #, php-format
 msgid "This export is from an older version (%s). Some data may need manual verification."
 msgstr ""
 
+#. translators: 1: number of items, 2: config type, for example "listing"
+#: app/ImportExport/ImportValidator.php:181
+#, php-format
+msgid "%1$d item(s) of the type \"%2$s\" need an active, up-to-date Dynamic Fields Engine Pro and will be skipped."
+msgstr ""
+
 #. translators: %s: config type
-#: app/ImportExport/ImportValidator.php:173
+#: app/ImportExport/ImportValidator.php:193
 #, php-format
 msgid "Unknown configuration type \"%s\" will be skipped."
 msgstr ""
 
 #. translators: %s: item label
-#: app/ImportExport/ImportValidator.php:202
+#: app/ImportExport/ImportValidator.php:222
 #, php-format
 msgid "%s is missing both title and slug."
 msgstr ""
 
 #. translators: 1: item label, 2: slug
-#: app/ImportExport/ImportValidator.php:218
+#: app/ImportExport/ImportValidator.php:238
 #, php-format
 msgid "%1$s has an invalid slug: \"%2$s\". Slugs must contain only lowercase letters, numbers, hyphens, and underscores."
 msgstr ""
 
 #. translators: 1: item label, 2: slug
-#: app/ImportExport/ImportValidator.php:234
+#: app/ImportExport/ImportValidator.php:254
 #, php-format
 msgid "%1$s with slug \"%2$s\" already exists. It will be updated on import."
 msgstr ""
 
 #. translators: 1: item label, 2: error message
 #. translators: 1: item label, 2: warning message
-#: app/ImportExport/ImportValidator.php:253
-#: app/ImportExport/ImportValidator.php:270
+#: app/ImportExport/ImportValidator.php:284
+#: app/ImportExport/ImportValidator.php:301
 #, php-format
 msgid "%1$s: %2$s"
 msgstr ""
 
-#: app/ImportExport/RollbackManager.php:209
-#: app/REST/Endpoints/ImportExportEndpoint.php:525
+#: app/ImportExport/RollbackManager.php:152
+msgid "The snapshot could not be saved, so nothing was changed. Keep fewer snapshots and try again."
+msgstr ""
+
+#: app/ImportExport/RollbackManager.php:217
+#: app/REST/Endpoints/ImportExportEndpoint.php:531
 msgid "Snapshot not found."
 msgstr ""
 
@@ -707,41 +741,29 @@ msgstr ""
 msgid "The tool failed unexpectedly."
 msgstr ""
 
-#: app/Mcp/Abilities/AbstractWriteAbility.php:129
+#: app/Mcp/Abilities/AbstractWriteAbility.php:127
 msgid "A signed-in user is needed to preview a change."
 msgstr ""
 
 #. translators: %s: tool name
-#: app/Mcp/Abilities/AbstractWriteAbility.php:153
+#: app/Mcp/Abilities/AbstractWriteAbility.php:151
 #, php-format
 msgid "Nothing was saved. The confirmation token is not valid: it was already used, it expired, or the arguments or the saved data changed since the preview. Call %s again without confirm_token to get a fresh preview."
 msgstr ""
 
 #. translators: 1: config type, 2: list of keys
-#: app/Mcp/Abilities/AbstractWriteAbility.php:204
+#: app/Mcp/Abilities/AbstractWriteAbility.php:202
 #, php-format
 msgid "Nothing was saved. These keys are not accepted for %1$s: %2$s. Call describe-config-type to see the accepted keys."
 msgstr ""
 
 #. translators: %s: slug
-#: app/Mcp/Abilities/AbstractWriteAbility.php:228
+#: app/Mcp/Abilities/AbstractWriteAbility.php:223
 #, php-format
 msgid "The slug \"%s\" is not valid. Use lowercase letters, digits, hyphens and underscores only."
 msgstr ""
 
-#. translators: 1: slug, 2: config type, 3: title, 4: id
-#: app/Mcp/Abilities/AbstractWriteAbility.php:240
-#, php-format
-msgid "The slug \"%1$s\" is already used by the %2$s \"%3$s\" (id %4$d). Every configuration needs its own slug, whatever its type. Pick another slug."
-msgstr ""
-
-#. translators: %s: slug
-#: app/Mcp/Abilities/AbstractWriteAbility.php:251
-#, php-format
-msgid "WordPress reserves the slug \"%s\" and would save it under another name. Pick another slug."
-msgstr ""
-
-#: app/Mcp/Abilities/AbstractWriteAbility.php:324
+#: app/Mcp/Abilities/AbstractWriteAbility.php:261
 msgid "Nothing was saved. The data is not valid:"
 msgstr ""
 
@@ -767,7 +789,7 @@ msgstr ""
 
 #: app/Mcp/Abilities/Config/CreateConfig.php:107
 #: app/Mcp/Abilities/Config/CreateConfig.php:161
-#: app/Mcp/Abilities/Config/UpdateConfig.php:212
+#: app/Mcp/Abilities/Config/UpdateConfig.php:211
 #: app/Mcp/Abilities/Content/ContentHelpers.php:379
 #: app/Mcp/Abilities/Content/ContentHelpers.php:459
 msgid "Nothing was saved."
@@ -826,12 +848,12 @@ msgid "Nothing to do: give changes, title or status."
 msgstr ""
 
 #. translators: 1: config type, 2: slug
-#: app/Mcp/Abilities/Config/UpdateConfig.php:202
+#: app/Mcp/Abilities/Config/UpdateConfig.php:201
 #, php-format
 msgid "Nothing was saved. Another %1$s already uses the slug \"%2$s\"."
 msgstr ""
 
-#: app/Mcp/Abilities/Config/UpdateConfig.php:240
+#: app/Mcp/Abilities/Config/UpdateConfig.php:247
 msgid "Nothing to do: the requested values are already saved."
 msgstr ""
 
@@ -1776,7 +1798,7 @@ msgid "&larr; Back to %s"
 msgstr ""
 
 #: app/REST/Endpoints/FieldGroupsEndpoint.php:127
-#: app/REST/Endpoints/OptionsPagesEndpoint.php:127
+#: app/REST/Endpoints/OptionsPagesEndpoint.php:128
 #: app/REST/Endpoints/PostTypesEndpoint.php:144
 #: app/REST/Endpoints/TaxonomiesEndpoint.php:128
 msgid "New status (publish or draft)."
@@ -1791,8 +1813,8 @@ msgstr ""
 
 #: app/REST/Endpoints/FieldGroupsEndpoint.php:212
 #: app/REST/Endpoints/FieldGroupsEndpoint.php:251
-#: app/REST/Endpoints/OptionsPagesEndpoint.php:237
-#: app/REST/Endpoints/OptionsPagesEndpoint.php:292
+#: app/REST/Endpoints/OptionsPagesEndpoint.php:271
+#: app/REST/Endpoints/OptionsPagesEndpoint.php:331
 #: app/REST/Endpoints/PostTypesEndpoint.php:218
 #: app/REST/Endpoints/PostTypesEndpoint.php:279
 #: app/REST/Endpoints/TaxonomiesEndpoint.php:195
@@ -1800,53 +1822,57 @@ msgstr ""
 msgid "Validation failed."
 msgstr ""
 
-#: app/REST/Endpoints/ImportExportEndpoint.php:255
-#: app/REST/Endpoints/ImportExportEndpoint.php:290
-#: app/REST/Endpoints/ImportExportEndpoint.php:342
-#: app/REST/Endpoints/ImportExportEndpoint.php:375
+#: app/REST/Endpoints/ImportExportEndpoint.php:254
+#: app/REST/Endpoints/ImportExportEndpoint.php:289
+#: app/REST/Endpoints/ImportExportEndpoint.php:341
+#: app/REST/Endpoints/ImportExportEndpoint.php:374
 msgid "Invalid import data structure. Please provide a valid export file."
 msgstr ""
 
-#: app/REST/Endpoints/ImportExportEndpoint.php:314
+#: app/REST/Endpoints/ImportExportEndpoint.php:313
 msgid "Rewrite rules have been flushed successfully."
 msgstr ""
 
-#: app/REST/Endpoints/ImportExportEndpoint.php:389
+#: app/REST/Endpoints/ImportExportEndpoint.php:388
 msgid "Before import"
 msgstr ""
 
-#: app/REST/Endpoints/ImportExportEndpoint.php:451
+#: app/REST/Endpoints/ImportExportEndpoint.php:453
 msgid "Manual snapshot"
 msgstr ""
 
-#: app/REST/Endpoints/ImportExportEndpoint.php:469
+#: app/REST/Endpoints/ImportExportEndpoint.php:475
 msgid "Snapshot created."
 msgstr ""
 
-#: app/REST/Endpoints/ImportExportEndpoint.php:565
+#: app/REST/Endpoints/ImportExportEndpoint.php:571
 msgid "This action requires an active Pro license."
 msgstr ""
 
-#: app/REST/Endpoints/ImportExportEndpoint.php:581
+#: app/REST/Endpoints/ImportExportEndpoint.php:587
 msgid "Config types to export."
 msgstr ""
 
-#: app/REST/Endpoints/ImportExportEndpoint.php:590
+#: app/REST/Endpoints/ImportExportEndpoint.php:596
 msgid "Specific config IDs to export."
 msgstr ""
 
-#: app/REST/Endpoints/ImportExportEndpoint.php:608
+#: app/REST/Endpoints/ImportExportEndpoint.php:614
 msgid "The import data (from export)."
 msgstr ""
 
 #. translators: %d: free limit number
-#: app/REST/Endpoints/OptionsPagesEndpoint.php:202
-#: app/REST/Endpoints/OptionsPagesEndpoint.php:360
+#: app/REST/Endpoints/OptionsPagesEndpoint.php:203
+#: app/REST/Endpoints/OptionsPagesEndpoint.php:405
 #, php-format
 msgid "Free version is limited to %d options page. Upgrade to Pro for unlimited options pages."
 msgstr ""
 
-#: app/REST/Endpoints/OptionsPagesEndpoint.php:406
+#: app/REST/Endpoints/OptionsPagesEndpoint.php:222
+msgid "Another options page already uses this menu slug."
+msgstr ""
+
+#: app/REST/Endpoints/OptionsPagesEndpoint.php:464
 msgid "Invalid status value. Must be publish or draft."
 msgstr ""
 
@@ -2020,7 +2046,7 @@ msgstr ""
 #. translators: %s: field name
 #: app/Schema/Validator.php:101
 #: app/Schema/Validator.php:201
-#: app/Schema/Validator.php:468
+#: app/Schema/Validator.php:566
 #, php-format
 msgid "%s must be a boolean value."
 msgstr ""
@@ -2097,74 +2123,94 @@ msgstr ""
 msgid "Label is required."
 msgstr ""
 
-#: app/Schema/Validator.php:316
+#: app/Schema/Validator.php:321
+#: app/Schema/Validator.php:520
 msgid "Field name is required."
 msgstr ""
 
-#: app/Schema/Validator.php:325
+#: app/Schema/Validator.php:330
+#: app/Schema/Validator.php:516
 msgid "Field label is required."
 msgstr ""
 
-#: app/Schema/Validator.php:330
+#: app/Schema/Validator.php:335
 msgid "Field type is required."
 msgstr ""
 
 #. translators: %s: field type
-#: app/Schema/Validator.php:363
+#: app/Schema/Validator.php:369
 #, php-format
 msgid "Unknown field type: %s"
 msgstr ""
 
-#: app/Schema/Validator.php:377
+#: app/Schema/Validator.php:383
 msgid "Width should be 25, 33, 50, 66, 75, or 100."
 msgstr ""
 
-#: app/Schema/Validator.php:393
+#: app/Schema/Validator.php:399
 msgid "Options are required for this field type."
 msgstr ""
 
-#: app/Schema/Validator.php:438
+#. translators: %s: field name
+#: app/Schema/Validator.php:488
+#, php-format
+msgid "Another field already uses the name \"%s\"."
+msgstr ""
+
+#: app/Schema/Validator.php:536
 msgid "Page title is required."
 msgstr ""
 
-#: app/Schema/Validator.php:443
+#: app/Schema/Validator.php:541
 msgid "Menu slug is required."
 msgstr ""
 
-#: app/Schema/Validator.php:454
+#: app/Schema/Validator.php:552
 msgid "Capability must be a string."
 msgstr ""
 
-#: app/Schema/Validator.php:456
+#: app/Schema/Validator.php:554
 msgid "Capability must start with a letter and contain only lowercase letters, numbers, and underscores."
 msgstr ""
 
-#: app/Schema/Validator.php:478
+#: app/Schema/Validator.php:576
 msgid "Position must be an integer."
 msgstr ""
 
-#: app/Schema/Validator.php:484
+#: app/Schema/Validator.php:582
 msgid "Storage mode must be a string."
 msgstr ""
 
-#: app/Schema/Validator.php:486
+#: app/Schema/Validator.php:584
 msgid "Storage mode must be either \"options\" or \"custom\"."
 msgstr ""
 
-#: app/Schema/Validator.php:497
+#: app/Schema/Validator.php:595
 msgid "Custom storage identifier must be a string."
 msgstr ""
 
-#: app/Schema/Validator.php:501
+#: app/Schema/Validator.php:599
 msgid "Custom storage must be a numeric ID or look like \"user_2\", \"term_5\", or \"category_3\"."
 msgstr ""
 
-#: app/Schema/Validator.php:509
+#: app/Schema/Validator.php:607
 msgid "Parent slug must be a string."
 msgstr ""
 
-#: app/Schema/Validator.php:526
+#: app/Schema/Validator.php:624
 msgid "Configuration must have a slug or name."
+msgstr ""
+
+#. translators: 1: Required PHP version, 2: Current PHP version
+#: includes/bootstrap.php:54
+#, php-format
+msgid "Rox Dynamic CPT Fields Engine requires PHP %1$s or higher. You are running PHP %2$s."
+msgstr ""
+
+#. translators: 1: Required WordPress version, 2: Current WordPress version
+#: includes/bootstrap.php:69
+#, php-format
+msgid "Rox Dynamic CPT Fields Engine requires WordPress %1$s or higher. You are running WordPress %2$s."
 msgstr ""
 
 #: React admin UI (rox-dynamic-cpt-fields-engine) — source: assets/admin/src, reference: assets/build/main.js
@@ -2258,6 +2304,26 @@ msgid "is not equal to"
 msgstr ""
 
 #: assets/build/main.js
+msgid "Label is required"
+msgstr ""
+
+#: assets/build/main.js
+msgid "Name/ID is required"
+msgstr ""
+
+#: assets/build/main.js
+msgid "Another sub-field already uses this Name/ID"
+msgstr ""
+
+#: assets/build/main.js
+msgid "\"%1$s\": another field already uses the Name/ID \"%2$s\""
+msgstr ""
+
+#: assets/build/main.js
+msgid "\"%1$s\", sub-field #%2$d: %3$s"
+msgstr ""
+
+#: assets/build/main.js
 msgid "claude_desktop_config.json (macOS: ~/Library/Application Support/Claude/, Windows: %APPDATA%\\Claude\\)"
 msgstr ""
 
@@ -2291,6 +2357,10 @@ msgstr ""
 
 #: assets/build/main.js
 msgid "Multiple image gallery picker"
+msgstr ""
+
+#: assets/build/main.js
+msgid "Pick an icon or upload your own"
 msgstr ""
 
 #: assets/build/main.js
@@ -2742,6 +2812,10 @@ msgid "View Documentation"
 msgstr ""
 
 #: assets/build/main.js
+msgid "Get Support"
+msgstr ""
+
+#: assets/build/main.js
 msgid "Pro Features"
 msgstr ""
 
@@ -3050,6 +3124,30 @@ msgid "Pagination is disabled in slider mode — all query results appear in the
 msgstr ""
 
 #: assets/build/main.js
+msgid "Number of slides"
+msgstr ""
+
+#: assets/build/main.js
+msgid "Items per page"
+msgstr ""
+
+#: assets/build/main.js
+msgid "%d (from the query)"
+msgstr ""
+
+#: assets/build/main.js
+msgid "1 to 100. Empty = the number set in the query."
+msgstr ""
+
+#: assets/build/main.js
+msgid "1 to 100. Empty = all related items."
+msgstr ""
+
+#: assets/build/main.js
+msgid "1 to 100. On an archive, search or blog page the grid shows the posts of that page, and Settings → Reading decides how many."
+msgstr ""
+
+#: assets/build/main.js
 msgid "Empty State Message"
 msgstr ""
 
@@ -3062,7 +3160,7 @@ msgid "Grid visibility"
 msgstr ""
 
 #: assets/build/main.js
-msgid "Hide the entire listing grid based on the viewer and (for row-bound rules) the host page context — macro overrides from the shortcode/block, or the current queried object on singular archives."
+msgid "Show this grid only when the rules match. They are checked once for the whole grid: against the visitor, and for field, relation and term rules against the page the grid is on (or the post set in its shortcode or block)."
 msgstr ""
 
 #: assets/build/main.js
@@ -3544,7 +3642,11 @@ msgid "Card visibility"
 msgstr ""
 
 #: assets/build/main.js
-msgid "Hide the entire card for the current listing row when rules match (same context as components — the iterated post, term, or user)."
+msgid "Show the content of this page template only when the rules match, checked for the post, term or user being viewed."
+msgstr ""
+
+#: assets/build/main.js
+msgid "Show this card only when the rules match, checked for each post, term or user in the listing. Otherwise the whole card is left out."
 msgstr ""
 
 #: assets/build/main.js
@@ -3880,11 +3982,11 @@ msgid "Add at least one field"
 msgstr ""
 
 #: assets/build/main.js
-msgid "Label is required"
+msgid "Name is required"
 msgstr ""
 
 #: assets/build/main.js
-msgid "Name is required"
+msgid "Some fields need a label or a different Name/ID"
 msgstr ""
 
 #: assets/build/main.js
@@ -4844,7 +4946,7 @@ msgid "Slug is required"
 msgstr ""
 
 #: assets/build/main.js
-msgid "Slug must start with a letter and contain only lowercase letters, numbers, and underscores"
+msgid "Slug must start with a letter and contain only lowercase letters, numbers, underscores, and hyphens"
 msgstr ""
 
 #: assets/build/main.js
@@ -5884,6 +5986,10 @@ msgid "Display name is required"
 msgstr ""
 
 #: assets/build/main.js
+msgid "Slug must start with a letter and contain only lowercase letters, numbers, and underscores"
+msgstr ""
+
+#: assets/build/main.js
 msgid "Slug must be 64 characters or fewer"
 msgstr ""
 
@@ -5901,6 +6007,22 @@ msgstr ""
 
 #: assets/build/main.js
 msgid "Relation updated."
+msgstr ""
+
+#: assets/build/main.js
+msgid "Click OK to reconnect them to this new relation."
+msgstr ""
+
+#: assets/build/main.js
+msgid "Click Cancel for other options."
+msgstr ""
+
+#: assets/build/main.js
+msgid "Click OK to delete them permanently and start with no pairs."
+msgstr ""
+
+#: assets/build/main.js
+msgid "Click Cancel to create nothing."
 msgstr ""
 
 #: assets/build/main.js
@@ -6340,6 +6462,12 @@ msgid "them — duplicate instead."
 msgstr ""
 
 #: assets/build/main.js
+msgid "A deleted relation left %s pair saved under this slug."
+msgid_plural "A deleted relation left %s pairs saved under this slug."
+msgstr[0] ""
+msgstr[1] ""
+
+#: assets/build/main.js
 msgid "This relation has %s attached pair."
 msgid_plural "This relation has %s attached pairs."
 msgstr[0] ""
@@ -6455,6 +6583,14 @@ msgstr ""
 
 #: assets/build/main.js
 msgid "Field Group"
+msgstr ""
+
+#: assets/build/main.js
+msgid "Query"
+msgstr ""
+
+#: assets/build/main.js
+msgid "Listing"
 msgstr ""
 
 #: assets/build/main.js
@@ -6643,6 +6779,10 @@ msgstr ""
 
 #: assets/build/main.js
 msgid "Snapshots"
+msgstr ""
+
+#: assets/build/main.js
+msgid "Repair text"
 msgstr ""
 
 #: assets/build/main.js
@@ -6959,6 +7099,34 @@ msgstr ""
 
 #: assets/build/main.js
 msgid "Delete all plugin data when the plugin is uninstalled"
+msgstr ""
+
+#: assets/build/main.js
+msgid "Currency"
+msgstr ""
+
+#: assets/build/main.js
+msgid "Used wherever a field is shown with the Currency format: cards, blocks and Elementor widgets"
+msgstr ""
+
+#: assets/build/main.js
+msgid "Symbol"
+msgstr ""
+
+#: assets/build/main.js
+msgid "For example $, €, ৳ or USD"
+msgstr ""
+
+#: assets/build/main.js
+msgid "Currency symbol"
+msgstr ""
+
+#: assets/build/main.js
+msgid "Where the symbol stands next to the number"
+msgstr ""
+
+#: assets/build/main.js
+msgid "Currency position"
 msgstr ""
 
 #: assets/build/main.js
@@ -7294,10 +7462,6 @@ msgid "API Integrations"
 msgstr ""
 
 #: assets/build/main.js
-msgid "Query"
-msgstr ""
-
-#: assets/build/main.js
 msgid "e.g., Show featured properties in Dhaka under 50 lakh"
 msgstr ""
 
@@ -7311,10 +7475,6 @@ msgstr ""
 
 #: assets/build/main.js
 msgid "On-Sale Products"
-msgstr ""
-
-#: assets/build/main.js
-msgid "Listing"
 msgstr ""
 
 #: assets/build/main.js
@@ -7491,6 +7651,10 @@ msgstr ""
 
 #: assets/build/main.js
 msgid "(relation)"
+msgstr ""
+
+#: assets/build/main.js
+msgid "Sample Posts"
 msgstr ""
 
 #: assets/build/main.js
@@ -7824,8 +7988,102 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: assets/build/main.js
+msgid "%d relation"
+msgid_plural "%d relations"
+msgstr[0] ""
+msgstr[1] ""
+
+#: assets/build/main.js
+msgid "%d query"
+msgid_plural "%d queries"
+msgstr[0] ""
+msgstr[1] ""
+
+#: assets/build/main.js
+msgid "%d listing"
+msgid_plural "%d listings"
+msgstr[0] ""
+msgstr[1] ""
+
+#: assets/build/main.js
 msgid "%d item"
 msgid_plural "%d items"
+msgstr[0] ""
+msgstr[1] ""
+
+#: assets/build/main.js
+msgid "Could not check the texts"
+msgstr ""
+
+#: assets/build/main.js
+msgid "Repair failed"
+msgstr ""
+
+#: assets/build/main.js
+msgid "Repair field text"
+msgstr ""
+
+#: assets/build/main.js
+msgid "Finds Repeater and Group texts that show codes such as u2013 or rnrn instead of a dash or a new line, left by an older version or a copy plugin. Nothing changes until you confirm."
+msgstr ""
+
+#: assets/build/main.js
+msgid "Check texts"
+msgstr ""
+
+#: assets/build/main.js
+msgid "Check again"
+msgstr ""
+
+#: assets/build/main.js
+msgid "No damaged text found."
+msgstr ""
+
+#: assets/build/main.js
+msgid "Untick a field if its text was right before."
+msgstr ""
+
+#: assets/build/main.js
+msgid "This value is cut off or mixed up and cannot be repaired here. Restore it from a backup, or open the item and enter it again."
+msgstr ""
+
+#: assets/build/main.js
+msgid "The text is right, but quotes broke how it is stored. Repairing stores the same text correctly."
+msgstr ""
+
+#: assets/build/main.js
+msgid "Now"
+msgstr ""
+
+#: assets/build/main.js
+msgid "After repair"
+msgstr ""
+
+#: assets/build/main.js
+msgid "Leave these and show the next ones"
+msgstr ""
+
+#: assets/build/main.js
+msgid "Replace the text of %d field with the repaired text shown here? This cannot be undone."
+msgid_plural "Replace the text of %d fields with the repaired text shown here? This cannot be undone."
+msgstr[0] ""
+msgstr[1] ""
+
+#: assets/build/main.js
+msgid "%d field repaired"
+msgid_plural "%d fields repaired"
+msgstr[0] ""
+msgstr[1] ""
+
+#: assets/build/main.js
+msgid "%d field was skipped because it changed in the meantime."
+msgid_plural "%d fields were skipped because they changed in the meantime."
+msgstr[0] ""
+msgstr[1] ""
+
+#: assets/build/main.js
+msgid "Repair %d field"
+msgid_plural "Repair %d fields"
 msgstr[0] ""
 msgstr[1] ""
 
@@ -8002,7 +8260,7 @@ msgid "Visibility"
 msgstr ""
 
 #: assets/build/main.js
-msgid "Hide this component for the current listing row when rules match. Evaluated on the server — hidden nodes emit no HTML."
+msgid "Show this component only when the rules match, checked for each item in the listing. Otherwise it is left out of the page."
 msgstr ""
 
 #: assets/build/main.js
@@ -8534,6 +8792,10 @@ msgid "Gallery"
 msgstr ""
 
 #: assets/build/main.js
+msgid "Icon"
+msgstr ""
+
+#: assets/build/main.js
 msgid "Relationship"
 msgstr ""
 
@@ -8627,6 +8889,10 @@ msgstr ""
 
 #: assets/build/main.js
 msgid "Select..."
+msgstr ""
+
+#: assets/build/main.js
+msgid "Values already saved under \"%s\" will no longer show. Change it back to keep them."
 msgstr ""
 
 #: assets/build/main.js
@@ -8762,11 +9028,15 @@ msgid "your_name"
 msgstr ""
 
 #: assets/build/main.js
-msgid "Name/ID is required"
+msgid "Another field already uses this Name/ID"
 msgstr ""
 
 #: assets/build/main.js
 msgid "Tab Layout"
+msgstr ""
+
+#: assets/build/main.js
+msgid "Activate Dynamic Fields Engine Pro to edit this field's settings. The saved settings and data are kept."
 msgstr ""
 
 #: assets/build/main.js
@@ -11174,6 +11444,38 @@ msgid "Title + tiny date meta, no image — perfect for sidebars."
 msgstr ""
 
 #: assets/build/main.js
+msgid "Small (default)"
+msgstr ""
+
+#: assets/build/main.js
+msgid "Medium"
+msgstr ""
+
+#: assets/build/main.js
+msgid "Large"
+msgstr ""
+
+#: assets/build/main.js
+msgid "Lift + shadow (default)"
+msgstr ""
+
+#: assets/build/main.js
+msgid "Shadow only"
+msgstr ""
+
+#: assets/build/main.js
+msgid "Border color"
+msgstr ""
+
+#: assets/build/main.js
+msgid "Same tab (default)"
+msgstr ""
+
+#: assets/build/main.js
+msgid "New tab"
+msgstr ""
+
+#: assets/build/main.js
 msgid "Elevated"
 msgstr ""
 
@@ -11255,6 +11557,82 @@ msgstr ""
 
 #: assets/build/main.js
 msgid "Img Zoom"
+msgstr ""
+
+#: assets/build/main.js
+msgid "Clickable"
+msgstr ""
+
+#: assets/build/main.js
+msgid "Background"
+msgstr ""
+
+#: assets/build/main.js
+msgid "Card fill. Clear to use the default (white)."
+msgstr ""
+
+#: assets/build/main.js
+msgid "Space Between Items"
+msgstr ""
+
+#: assets/build/main.js
+msgid "Gap between components inside the card. Default 8px."
+msgstr ""
+
+#: assets/build/main.js
+msgid "Inner space at the sides and bottom. Default 16px."
+msgstr ""
+
+#: assets/build/main.js
+msgid "Border Color"
+msgstr ""
+
+#: assets/build/main.js
+msgid "Clear to use the default light grey."
+msgstr ""
+
+#: assets/build/main.js
+msgid "Border Width"
+msgstr ""
+
+#: assets/build/main.js
+msgid "Default 1px."
+msgstr ""
+
+#: assets/build/main.js
+msgid "Corner Radius"
+msgstr ""
+
+#: assets/build/main.js
+msgid "Pixels per corner. Lock to round all corners the same. Default 8px."
+msgstr ""
+
+#: assets/build/main.js
+msgid "Shadow Size"
+msgstr ""
+
+#: assets/build/main.js
+msgid "Hover Effect"
+msgstr ""
+
+#: assets/build/main.js
+msgid "What happens when a visitor points at the card. The lift and shadow change show on the live site only."
+msgstr ""
+
+#: assets/build/main.js
+msgid "Hover Border Color"
+msgstr ""
+
+#: assets/build/main.js
+msgid "Border color on hover. Works with any hover effect."
+msgstr ""
+
+#: assets/build/main.js
+msgid "Open Card Link In"
+msgstr ""
+
+#: assets/build/main.js
+msgid "Clicking anywhere on the card opens the item. Links inside the card keep their own targets. Works on the live site only."
 msgstr ""
 
 #: assets/build/main.js
@@ -11372,11 +11750,59 @@ msgid "No Link"
 msgstr ""
 
 #: assets/build/main.js
+msgid "16:9 — Landscape (default)"
+msgstr ""
+
+#: assets/build/main.js
+msgid "4:3"
+msgstr ""
+
+#: assets/build/main.js
+msgid "3:2"
+msgstr ""
+
+#: assets/build/main.js
+msgid "1:1 — Square"
+msgstr ""
+
+#: assets/build/main.js
+msgid "3:4 — Portrait"
+msgstr ""
+
+#: assets/build/main.js
+msgid "2:3 — Tall portrait"
+msgstr ""
+
+#: assets/build/main.js
+msgid "Original (image’s own shape)"
+msgstr ""
+
+#: assets/build/main.js
+msgid "Cover — fill the box, crop edges (default)"
+msgstr ""
+
+#: assets/build/main.js
+msgid "Contain — show the whole image"
+msgstr ""
+
+#: assets/build/main.js
 msgid "Featured image or any meta-key holding an attachment ID / URL."
 msgstr ""
 
 #: assets/build/main.js
 msgid "Image Size"
+msgstr ""
+
+#: assets/build/main.js
+msgid "Aspect Ratio"
+msgstr ""
+
+#: assets/build/main.js
+msgid "Shape of the image box. Original keeps each image’s own proportions."
+msgstr ""
+
+#: assets/build/main.js
+msgid "Image Fit"
 msgstr ""
 
 #: assets/build/main.js
@@ -11584,10 +12010,6 @@ msgid "Optional icon or small image shown before the field value."
 msgstr ""
 
 #: assets/build/main.js
-msgid "Icon"
-msgstr ""
-
-#: assets/build/main.js
 msgid "Change image"
 msgstr ""
 
@@ -11616,10 +12038,6 @@ msgid "Ordered list (ol)"
 msgstr ""
 
 #: assets/build/main.js
-msgid "List item (li)"
-msgstr ""
-
-#: assets/build/main.js
 msgid "— Select repeater field —"
 msgstr ""
 
@@ -11644,6 +12062,14 @@ msgid "Item Tag"
 msgstr ""
 
 #: assets/build/main.js
+msgid "A list always uses list items. Choose \"Block (div)\" as List Tag to use another item tag."
+msgstr ""
+
+#: assets/build/main.js
+msgid "List item (li)"
+msgstr ""
+
+#: assets/build/main.js
 msgid "Row Template"
 msgstr ""
 
@@ -11656,6 +12082,14 @@ msgid "{name} — {price}"
 msgstr ""
 
 #: assets/build/main.js
+msgid "Image width (%)"
+msgstr ""
+
+#: assets/build/main.js
+msgid "How much of its box the image fills. 100 = full width."
+msgstr ""
+
+#: assets/build/main.js
 msgid "Limit"
 msgstr ""
 
@@ -11664,7 +12098,7 @@ msgid "Max rows shown. 0 = all rows."
 msgstr ""
 
 #: assets/build/main.js
-msgid "Joiner inserted between rows when item_tag = span. Ignored otherwise."
+msgid "Text shown between rows, e.g. \" · \" for an inline line."
 msgstr ""
 
 #: assets/build/main.js
@@ -11789,10 +12223,6 @@ msgstr ""
 
 #: assets/build/main.js
 msgid "Pick a swatch or type any CSS color value."
-msgstr ""
-
-#: assets/build/main.js
-msgid "Background"
 msgstr ""
 
 #: assets/build/main.js

@@ -87,9 +87,6 @@ class FieldGroupManager {
 		// Save meta box data.
 		add_action( 'save_post', array( $this, 'save_meta_boxes' ), 10, 2 );
 
-		// Register meta for REST API.
-		add_action( 'init', array( $this, 'register_meta_fields' ), 20 );
-
 		// Register taxonomy term form hooks for field groups whose location
 		// rules target a taxonomy. Runs late so custom taxonomies registered
 		// by RDCFE itself are available.
@@ -164,10 +161,16 @@ class FieldGroupManager {
 	 * Register meta boxes for matching field groups.
 	 *
 	 * @param string   $post_type The post type.
-	 * @param \WP_Post $post The post object.
+	 * @param mixed    $post The post, or the object another screen edits.
 	 * @return void
 	 */
-	public function register_meta_boxes( string $post_type, \WP_Post $post ): void {
+	public function register_meta_boxes( string $post_type, mixed $post ): void {
+		// This hook also runs on screens that do not edit a post: WooCommerce orders,
+		// comments and links pass their own object.
+		if ( ! $post instanceof \WP_Post ) {
+			return;
+		}
+
 		// Build context for the current post.
 		$context = $this->location_matcher->build_post_context( $post );
 
@@ -367,7 +370,8 @@ class FieldGroupManager {
 	 * @return array<string, string> Validation errors (field_name => error_message).
 	 */
 	private function validate_fields( array $fields ): array {
-		$errors = array();
+		$errors   = array();
+		$registry = FieldTypeRegistry::get_instance();
 
 		foreach ( $fields as $field ) {
 			$field_name  = $field['name'] ?? '';
@@ -376,6 +380,12 @@ class FieldGroupManager {
 			$required    = $field['required'] ?? false;
 
 			if ( empty( $field_name ) ) {
+				continue;
+			}
+
+			// No input was rendered for a field whose type is missing (Pro
+			// field with Pro off), so a required one must not block the save.
+			if ( ! $registry->can_save_field( $field ) ) {
 				continue;
 			}
 
@@ -435,7 +445,8 @@ class FieldGroupManager {
 			}
 		}
 
-		return $errors;
+		/** This filter is documented in CPTMetaFieldsManager::validate_fields(). */
+		return (array) apply_filters( 'rdcfe_field_validation_errors', $errors, $fields );
 	}
 
 	/**
@@ -446,117 +457,6 @@ class FieldGroupManager {
 	 */
 	public function add_validation_error_query_arg( string $location ): string {
 		return add_query_arg( 'rdcfe_metabox_validation_error', '1', $location );
-	}
-
-	/**
-	 * Register meta fields for REST API.
-	 *
-	 * @return void
-	 */
-	public function register_meta_fields(): void {
-		$field_groups = $this->get_all_field_groups();
-
-		foreach ( $field_groups as $group ) {
-			$group_data = $group['data'] ?? array();
-			$fields     = $group_data['fields'] ?? array();
-
-			foreach ( $fields as $field ) {
-				$this->register_meta_field( $field, $group_data );
-			}
-		}
-	}
-
-	/**
-	 * Register a single meta field.
-	 *
-	 * @param array<string, mixed> $field The field configuration.
-	 * @param array<string, mixed> $field_group The field group configuration.
-	 * @return void
-	 */
-	private function register_meta_field( array $field, array $field_group ): void {
-		// Skip layout markers — they are pure UI scaffolding and have no
-		// real meta value to expose through register_post_meta()/REST.
-		// Without this guard a marker named e.g. `tab` would advertise
-		// itself as a real post-meta key in the REST API and pollute the
-		// schema for every matching post type.
-		$object_type = $field['object_type'] ?? 'field';
-		if ( 'field' !== $object_type ) {
-			return;
-		}
-
-		$meta_key = $field['name'] ?? '';
-
-		if ( empty( $meta_key ) ) {
-			return;
-		}
-
-		$show_in_rest = $field['show_in_rest'] ?? true;
-		$meta_type    = $this->get_meta_type( $field );
-
-		// Get post types from location rules.
-		$post_types = $this->get_post_types_from_location( $field_group );
-
-		foreach ( $post_types as $post_type ) {
-			register_post_meta(
-				$post_type,
-				$meta_key,
-				array(
-					'type'          => $meta_type,
-					'single'        => true,
-					'show_in_rest'  => MetaRegistration::normalize_show_in_rest( $show_in_rest, $meta_type ),
-					'auth_callback' => function () {
-						return current_user_can( 'edit_posts' );
-					},
-				)
-			);
-		}
-	}
-
-	/**
-	 * Get post types from field group location rules.
-	 *
-	 * @param array<string, mixed> $field_group The field group configuration.
-	 * @return array<string>
-	 */
-	private function get_post_types_from_location( array $field_group ): array {
-		$post_types = array();
-		$raw_loc    = $field_group['location'] ?? array();
-		$location   = LocationMatcher::normalize_location_groups( is_array( $raw_loc ) ? $raw_loc : array() );
-
-		foreach ( $location as $rule_group ) {
-			foreach ( $rule_group as $rule ) {
-				if ( 'post_type' === ( $rule['param'] ?? '' ) && '==' === ( $rule['operator'] ?? '' ) ) {
-					$value = $rule['value'] ?? '';
-					if ( 'all' === $value ) {
-						// Get all public post types.
-						$all_types  = get_post_types( array( 'public' => true ) );
-						$post_types = array_merge( $post_types, $all_types );
-					} else {
-						$post_types[] = $value;
-					}
-				}
-			}
-		}
-
-		return array_unique( $post_types );
-	}
-
-	/**
-	 * Get meta type for a field.
-	 *
-	 * @param array<string, mixed> $field The field configuration.
-	 * @return string
-	 */
-	private function get_meta_type( array $field ): string {
-		$type = $field['type'] ?? 'text';
-
-		return match ( $type ) {
-			'number'   => 'number',
-			'toggle'   => 'boolean',
-			'checkbox' => 'array',
-			'image', 'file' => 'integer',
-			default    => 'string',
-		};
 	}
 
 	/**
@@ -650,11 +550,12 @@ class FieldGroupManager {
 	 * @return void
 	 */
 	public function render_term_add_form_fields( string $taxonomy ): void {
+		// The same context as build_term_context(), or a group would show here and not
+		// be saved. `user_role` is the role of an edited user, not of the viewer.
 		$context = array(
 			'taxonomy'     => $taxonomy,
 			'term_id'      => 0,
 			'current_user' => get_current_user_id(),
-			'user_role'    => wp_get_current_user()->roles,
 		);
 
 		$matched = $this->get_matched_field_groups( $context );
@@ -874,7 +775,6 @@ class FieldGroupManager {
 		// stripped out (which is what the previous flat foreach did).
 		$layout    = $this->parse_user_field_layout( $fields );
 		$sections  = $layout['sections'] ?? array();
-		$tab_type  = $layout['tab_type'] ?? 'horizontal';
 
 		$has_complex = false;
 		foreach ( $sections as $section ) {
@@ -898,7 +798,7 @@ class FieldGroupManager {
 			);
 			echo '<tr class="form-field rdcfe-user-meta-row"><td colspan="2">';
 			echo '<div class="rdcfe-meta-box rdcfe-cpt-meta-fields rdcfe-user-fields-complex">';
-			$this->render_user_section_blocks( $sections, $tab_type, $unique_id, $user_id );
+			$this->render_user_section_blocks( $sections, $unique_id, $user_id );
 			echo '</div>';
 			echo '</td></tr>';
 		} else {
@@ -920,12 +820,11 @@ class FieldGroupManager {
 	 * list, etc., while honoring `endpoint` as a hard block separator.
 	 *
 	 * @param array<array<string, mixed>> $fields Flat field list.
-	 * @return array{type:string, tab_type:string, sections:array<int,array<string,mixed>>}
+	 * @return array{type:string, sections:array<int,array<string,mixed>>}
 	 */
 	private function parse_user_field_layout( array $fields ): array {
 		$layout = array(
 			'type'     => 'simple',
-			'tab_type' => 'horizontal',
 			'sections' => array(),
 		);
 
@@ -937,7 +836,6 @@ class FieldGroupManager {
 
 		$has_tabs       = false;
 		$has_accordions = false;
-		$first_tab      = null;
 
 		foreach ( $fields as $field ) {
 			$object_type = $field['object_type'] ?? 'field';
@@ -955,10 +853,6 @@ class FieldGroupManager {
 						'fields' => array(),
 					);
 
-					if ( null === $first_tab ) {
-						$first_tab          = $field;
-						$layout['tab_type'] = ( 'vertical' === ( $field['layout'] ?? 'horizontal' ) ) ? 'vertical' : 'horizontal';
-					}
 					break;
 
 				case 'accordion':
@@ -1019,12 +913,11 @@ class FieldGroupManager {
 	 * user-meta lookups for current values.
 	 *
 	 * @param array<int, array<string, mixed>> $sections  Parsed sections in document order.
-	 * @param string                           $tab_type  'horizontal'|'vertical' (applies to tab blocks only).
 	 * @param string                           $unique_id DOM-safe ID prefix.
 	 * @param int                              $user_id   Target user ID.
 	 * @return void
 	 */
-	private function render_user_section_blocks( array $sections, string $tab_type, string $unique_id, int $user_id ): void {
+	private function render_user_section_blocks( array $sections, string $unique_id, int $user_id ): void {
 		$count       = count( $sections );
 		$index       = 0;
 		$block_index = 0;
@@ -1043,7 +936,7 @@ class FieldGroupManager {
 					$run[] = $sections[ $index ];
 					++$index;
 				}
-				$this->render_user_tabs_block( $run, $tab_type, $unique_id . '_b' . $block_index, $user_id );
+				$this->render_user_tabs_block( $run, 'vertical' === ( $run[0]['tab']['layout'] ?? 'horizontal' ) ? 'vertical' : 'horizontal', $unique_id . '_b' . $block_index, $user_id );
 			} elseif ( 'accordion' === $section_type ) {
 				$run = array();
 				while ( $index < $count && 'accordion' === ( $sections[ $index ]['type'] ?? '' ) ) {
@@ -1239,8 +1132,20 @@ class FieldGroupManager {
 		$type     = $field['type'] ?? 'text';
 		$registry = FieldTypeRegistry::get_instance();
 
+		// Type not registered (Pro field with Pro off): note instead of an input.
+		if ( $registry->is_field_type_missing( $field ) ) {
+			$registry->render_missing_type_notice( $field );
+			return;
+		}
+
 		$field_type = $registry->get( $type ) ?? $registry->get( 'text' );
 		if ( null === $field_type ) {
+			return;
+		}
+
+		// Display-only (HTML block): no name, no value.
+		if ( ! $registry->is_field_storable( $field ) ) {
+			$field_type->render( $field, null, $user_id );
 			return;
 		}
 
@@ -1277,13 +1182,28 @@ class FieldGroupManager {
 		$required    = ! empty( $field['required'] );
 		$type        = $field['type'] ?? 'text';
 
-		if ( '' === $field_name ) {
+		$registry = FieldTypeRegistry::get_instance();
+
+		// Type not registered (Pro field with Pro off): note instead of an input.
+		if ( $registry->is_field_type_missing( $field ) ) {
+			$registry->render_missing_type_notice( $field, 'row' );
 			return;
 		}
 
-		$registry   = FieldTypeRegistry::get_instance();
 		$field_type = $registry->get( $type ) ?? $registry->get( 'text' );
 		if ( null === $field_type ) {
+			return;
+		}
+
+		// Display-only (HTML block): prints its own label, no name, no value.
+		if ( ! $registry->is_field_storable( $field ) ) {
+			echo '<tr class="form-field rdcfe-user-field"><td colspan="2">';
+			$field_type->render( $field, null, $user_id );
+			echo '</td></tr>';
+			return;
+		}
+
+		if ( '' === $field_name ) {
 			return;
 		}
 
@@ -1409,8 +1329,10 @@ class FieldGroupManager {
 	 * @return void
 	 */
 	private function save_user_field( int $user_id, array $field, FieldTypeRegistry $registry ): void {
-		$object_type = $field['object_type'] ?? 'field';
-		if ( 'field' !== $object_type ) {
+		// Layout markers, display-only fields and fields whose type is
+		// missing (Pro field with Pro off) are not written; the last keep
+		// their saved value.
+		if ( ! $registry->can_save_field( $field ) ) {
 			return;
 		}
 

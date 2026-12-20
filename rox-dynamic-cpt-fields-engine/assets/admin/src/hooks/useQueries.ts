@@ -18,6 +18,7 @@ import {
   type RelationQueryRow,
   type RepeaterFieldSchema,
 } from '../services/api';
+import { useProContext } from '../contexts/ProContext';
 
 export const QUERIES_QUERY_KEY = ['queries'] as const;
 export const QUERY_META_KEYS_KEY = ['queries', 'meta-keys'] as const;
@@ -116,16 +117,19 @@ function configToForm(config: QueryConfig): QueryFormData {
 // =====================================================================
 
 export function useQueries(status: 'all' | 'publish' | 'draft' = 'all') {
+  const { isPro } = useProContext();
   return useQuery({
     queryKey: [...QUERIES_QUERY_KEY, 'list', status],
     queryFn: async () => {
       const response = await queriesApi.getAll(status);
       return response.data;
     },
+    enabled: isPro, // Pro-only route
   });
 }
 
 export function useQueryConfig(id: number | null) {
+  const { isPro } = useProContext();
   return useQuery({
     queryKey: [...QUERIES_QUERY_KEY, 'single', id],
     queryFn: async () => {
@@ -136,11 +140,12 @@ export function useQueryConfig(id: number | null) {
         form: configToForm(response.data),
       };
     },
-    enabled: !!id,
+    enabled: isPro && !!id,
   });
 }
 
 export function useQueryMetaKeys() {
+  const { isPro } = useProContext();
   return useQuery({
     queryKey: QUERY_META_KEYS_KEY,
     queryFn: async (): Promise<MetaKeysResponse> => {
@@ -152,6 +157,7 @@ export function useQueryMetaKeys() {
         count: typeof raw.count === 'number' ? raw.count : (raw.meta_keys?.length ?? 0),
       };
     },
+    enabled: isPro,
     // Meta-key list rarely changes mid-session — cache aggressively so
     // the dropdown opens instantly on every meta-query row.
     staleTime: 60_000,
@@ -160,14 +166,15 @@ export function useQueryMetaKeys() {
 
 /** Repeater fields + sub-fields for the Repeater Output inspector. */
 export function useRepeaterFields() {
+  const { isPro } = useProContext();
   return useQuery({
     queryKey: QUERY_REPEATER_FIELDS_KEY,
     queryFn: async (): Promise<RepeaterFieldSchema[]> => {
       const response = await queriesApi.getRepeaterFields();
       return Array.isArray(response.data?.repeaters) ? response.data.repeaters : [];
     },
+    enabled: isPro,
     staleTime: 60_000,
-    // Endpoint is Pro-only — don't retry a 404 on Free-only installs.
     retry: false,
   });
 }
