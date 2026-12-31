@@ -66,6 +66,7 @@ class McpBootstrap {
 					new Abilities\Config\ListConfigs(),
 					new Abilities\Config\GetConfig(),
 					new Abilities\Config\DescribeConfigType(),
+					new Abilities\Config\ListLocationValues(),
 					new Abilities\System\ListFieldTypes(),
 					new Abilities\System\GetHealth(),
 					new Abilities\Config\CreateConfig(),

@@ -289,9 +289,10 @@ function rdcfe_add_options_page( array $config ): bool {
  *
  * @param array<int, mixed> $definitions Field rows.
  * @param string            $field_name  Target field name.
+ * @param bool              $deep        Also search the sub-fields of groups and repeaters.
  * @return array<string, mixed>|null
  */
-function rdcfe_walk_field_definitions( array $definitions, string $field_name ): ?array {
+function rdcfe_walk_field_definitions( array $definitions, string $field_name, bool $deep = true ): ?array {
 	foreach ( $definitions as $field ) {
 		if ( ! is_array( $field ) ) {
 			continue;
@@ -306,7 +307,7 @@ function rdcfe_walk_field_definitions( array $definitions, string $field_name ):
 			return $field;
 		}
 
-		if ( ! empty( $field['sub_fields'] ) && is_array( $field['sub_fields'] ) ) {
+		if ( $deep && ! empty( $field['sub_fields'] ) && is_array( $field['sub_fields'] ) ) {
 			$found = rdcfe_walk_field_definitions( $field['sub_fields'], $field_name );
 			if ( null !== $found ) {
 				return $found;
@@ -351,8 +352,9 @@ function rdcfe_resolve_options_page_menu_slug( array $config, array $data ): str
  * @return bool
  */
 function rdcfe_options_page_has_field( array $config, array $data, string $field_name ): bool {
+	// Top-level fields only, as rdcfe_find_field_definition(): a sub-field has no stored value of its own.
 	$definitions = $data['meta_fields'] ?? $data['fields'] ?? array();
-	if ( rdcfe_walk_field_definitions( (array) $definitions, $field_name ) ) {
+	if ( rdcfe_walk_field_definitions( (array) $definitions, $field_name, false ) ) {
 		return true;
 	}
 
@@ -375,7 +377,7 @@ function rdcfe_options_page_has_field( array $config, array $data, string $field
 			continue;
 		}
 
-		if ( rdcfe_walk_field_definitions( (array) ( $group_data['fields'] ?? array() ), $field_name ) ) {
+		if ( rdcfe_walk_field_definitions( (array) ( $group_data['fields'] ?? array() ), $field_name, false ) ) {
 			return true;
 		}
 	}
@@ -415,13 +417,71 @@ function rdcfe_find_options_page_slug_for_field( string $field_name ): string {
 }
 
 /**
- * Find a field definition by name across options pages, field groups, CPTs, and taxonomies.
+ * Find a field definition by name.
+ *
+ * Pass the object the value belongs to, the same as the second argument of
+ * rdcfe_get_field(): a post ID, `'user_2'`, `'term_5'`, `'option'` or an options
+ * page menu slug. A field name is unique only inside one object, so without it
+ * a user, term or options page field with the same name as a post field may be
+ * returned. `group.sub_field` finds a sub-field of a Group field.
+ *
+ * Without a context, the first top-level field with the name is returned,
+ * searching options pages, field groups, post types and taxonomies.
+ *
+ * @since 1.0.0
+ * @since 1.2.6 Added `$context`; sub-fields are no longer returned for a bare name.
+ *
+ * @param string                                $field_name Field name, or `group.sub_field`.
+ * @param int|string|array<string, mixed>|null  $context    Optional. Object the value belongs to,
+ *                                                          or a context from rdcfe_parse_field_context().
+ * @return array<string, mixed>|null
+ */
+function rdcfe_find_field_definition( string $field_name, int|string|array|null $context = null ): ?array {
+	$path       = explode( '.', $field_name );
+	$field_name = (string) array_shift( $path );
+
+	if ( null === $context ) {
+		$definition = rdcfe_find_field_definition_by_name( $field_name );
+	} else {
+		$context = is_array( $context ) ? $context : rdcfe_parse_field_context( $context );
+
+		// `'option'` names no page: use the page that has the field, as the value read does.
+		if ( 'option' === ( $context['type'] ?? '' ) && '' === (string) ( $context['slug'] ?? '' ) ) {
+			$context['slug'] = rdcfe_find_options_page_slug_for_field( $field_name );
+		}
+
+		$definition = class_exists( '\RDCFE\Fields\FieldResolver' )
+			? \RDCFE\Fields\FieldResolver::find( $field_name, $context )
+			: rdcfe_find_field_definition_by_name( $field_name );
+	}
+
+	foreach ( $path as $sub_name ) {
+		if ( null === $definition || 'group' !== ( $definition['type'] ?? '' ) ) {
+			return null;
+		}
+
+		$definition = rdcfe_walk_field_definitions( (array) ( $definition['sub_fields'] ?? array() ), $sub_name, false );
+	}
+
+	return $definition;
+}
+
+/**
+ * First top-level field with a name in any configuration, whatever object it is for.
+ *
+ * @internal Use rdcfe_find_field_definition() with a context.
  *
  * @param string $field_name Field name.
  * @return array<string, mixed>|null
  */
-function rdcfe_find_field_definition( string $field_name ): ?array {
-	static $cache = array();
+function rdcfe_find_field_definition_by_name( string $field_name ): ?array {
+	static $cache      = array();
+	static $generation = -1;
+
+	if ( rdcfe_definition_cache_generation() !== $generation ) {
+		$cache      = array();
+		$generation = rdcfe_definition_cache_generation();
+	}
 
 	if ( array_key_exists( $field_name, $cache ) ) {
 		return $cache[ $field_name ];
@@ -429,7 +489,7 @@ function rdcfe_find_field_definition( string $field_name ): ?array {
 
 	foreach ( RDCFE_Local_Store::get_options_pages() as $config ) {
 		$definitions = $config['meta_fields'] ?? $config['fields'] ?? array();
-		$found       = rdcfe_walk_field_definitions( (array) $definitions, $field_name );
+		$found       = rdcfe_walk_field_definitions( (array) $definitions, $field_name, false );
 		if ( null !== $found ) {
 			$cache[ $field_name ] = $found;
 			return $found;
@@ -437,7 +497,7 @@ function rdcfe_find_field_definition( string $field_name ): ?array {
 	}
 
 	foreach ( RDCFE_Local_Store::get_field_groups() as $group ) {
-		$found = rdcfe_walk_field_definitions( (array) ( $group['fields'] ?? array() ), $field_name );
+		$found = rdcfe_walk_field_definitions( (array) ( $group['fields'] ?? array() ), $field_name, false );
 		if ( null !== $found ) {
 			$cache[ $field_name ] = $found;
 			return $found;
@@ -454,7 +514,7 @@ function rdcfe_find_field_definition( string $field_name ): ?array {
 	foreach ( $repo->get_all( 'options_page', 'publish' ) as $config ) {
 		$data        = (array) ( $config['data'] ?? array() );
 		$definitions = $data['meta_fields'] ?? $data['fields'] ?? array();
-		$found       = rdcfe_walk_field_definitions( (array) $definitions, $field_name );
+		$found       = rdcfe_walk_field_definitions( (array) $definitions, $field_name, false );
 		if ( null !== $found ) {
 			$cache[ $field_name ] = $found;
 			return $found;
@@ -463,7 +523,7 @@ function rdcfe_find_field_definition( string $field_name ): ?array {
 
 	foreach ( $repo->get_all( 'field_group', 'publish' ) as $group ) {
 		$data  = (array) ( $group['data'] ?? array() );
-		$found = rdcfe_walk_field_definitions( (array) ( $data['fields'] ?? array() ), $field_name );
+		$found = rdcfe_walk_field_definitions( (array) ( $data['fields'] ?? array() ), $field_name, false );
 		if ( null !== $found ) {
 			$cache[ $field_name ] = $found;
 			return $found;
@@ -472,7 +532,7 @@ function rdcfe_find_field_definition( string $field_name ): ?array {
 
 	foreach ( $repo->get_all( 'post_type', 'publish' ) as $post_type ) {
 		$data  = (array) ( $post_type['data'] ?? array() );
-		$found = rdcfe_walk_field_definitions( (array) ( $data['meta_fields'] ?? array() ), $field_name );
+		$found = rdcfe_walk_field_definitions( (array) ( $data['meta_fields'] ?? array() ), $field_name, false );
 		if ( null !== $found ) {
 			$cache[ $field_name ] = $found;
 			return $found;
@@ -481,7 +541,7 @@ function rdcfe_find_field_definition( string $field_name ): ?array {
 
 	foreach ( $repo->get_all( 'taxonomy', 'publish' ) as $taxonomy ) {
 		$data  = (array) ( $taxonomy['data'] ?? array() );
-		$found = rdcfe_walk_field_definitions( (array) ( $data['meta_fields'] ?? array() ), $field_name );
+		$found = rdcfe_walk_field_definitions( (array) ( $data['meta_fields'] ?? array() ), $field_name, false );
 		if ( null !== $found ) {
 			$cache[ $field_name ] = $found;
 			return $found;
@@ -493,19 +553,45 @@ function rdcfe_find_field_definition( string $field_name ): ?array {
 }
 
 /**
+ * Version of the field definition caches of this file. Saving, deleting or
+ * changing the status of a configuration moves it on (FieldResolver::flush()),
+ * and the caches start again.
+ *
+ * @since 1.2.6
+ * @internal
+ *
+ * @param bool $next Move to a new version.
+ * @return int
+ */
+function rdcfe_definition_cache_generation( bool $next = false ): int {
+	static $generation = 0;
+
+	if ( $next ) {
+		++$generation;
+	}
+
+	return $generation;
+}
+
+/**
  * Apply a field type's return format to a raw stored value.
  *
- * @param string $field_name Field name.
- * @param mixed  $value      Raw stored value.
- * @param mixed  $default    Default when empty.
+ * @since 1.0.0
+ * @since 1.2.6 Added `$context`.
+ *
+ * @param string                               $field_name Field name.
+ * @param mixed                                $value      Raw stored value.
+ * @param mixed                                $default    Default when empty.
+ * @param int|string|array<string, mixed>|null $context    Optional. Object the value was read from,
+ *                                                         as in rdcfe_find_field_definition().
  * @return mixed
  */
-function rdcfe_format_field_value( string $field_name, mixed $value, mixed $default = '' ): mixed {
+function rdcfe_format_field_value( string $field_name, mixed $value, mixed $default = '', int|string|array|null $context = null ): mixed {
 	if ( '' === $value || null === $value ) {
 		return $default;
 	}
 
-	$field_config = rdcfe_find_field_definition( $field_name );
+	$field_config = rdcfe_find_field_definition( $field_name, $context );
 	if ( null === $field_config || ! class_exists( '\RDCFE\Fields\FieldTypeRegistry' ) ) {
 		return $value;
 	}
@@ -519,10 +605,49 @@ function rdcfe_format_field_value( string $field_name, mixed $value, mixed $defa
 }
 
 /**
+ * Whether a string is the menu slug of an options page (saved or registered with PHP).
+ *
+ * @since 1.2.6
+ *
+ * @param string $slug Menu slug.
+ * @return bool
+ */
+function rdcfe_is_options_page_slug( string $slug ): bool {
+	$slug = sanitize_key( $slug );
+	if ( '' === $slug ) {
+		return false;
+	}
+
+	if ( isset( RDCFE_Local_Store::get_options_pages()[ $slug ] ) ) {
+		return true;
+	}
+
+	if ( ! class_exists( '\RDCFE\Config\ConfigRepository' ) ) {
+		return false;
+	}
+
+	static $slugs      = null;
+	static $generation = -1;
+	if ( null === $slugs || rdcfe_definition_cache_generation() !== $generation ) {
+		$generation = rdcfe_definition_cache_generation();
+		$slugs = array();
+		foreach ( ( new \RDCFE\Config\ConfigRepository() )->get_all( 'options_page', 'publish' ) as $config ) {
+			$slugs[ rdcfe_resolve_options_page_menu_slug( $config, (array) ( $config['data'] ?? array() ) ) ] = true;
+		}
+	}
+
+	return isset( $slugs[ $slug ] );
+}
+
+/**
  * Parse the second argument passed to rdcfe_get_field().
  *
- * Accepts post IDs and context strings (`option`, `user_2`, `term_5`),
- * numeric strings, and options page menu slugs.
+ * Accepts post IDs and context strings (`option`, `user_2`, `term_5`,
+ * `<taxonomy>_<id>`), numeric strings, and options page menu slugs. Any other
+ * string is read as an options page slug.
+ *
+ * When the ID comes from a request, a block attribute or other input, cast it
+ * to `(int)` first: a string such as `option` or `user_1` reads another object.
  *
  * @param int|string|null $context Context identifier.
  * @return array{type:string, id:int, slug:string}
@@ -578,7 +703,13 @@ function rdcfe_parse_field_context( int|string|null $context ): array {
 		);
 	}
 
-	if ( preg_match( '/^(?:term|category|post_tag|[a-z0-9_-]+)_(?<id>\d+)$/i', $context, $matches ) ) {
+	// `<taxonomy>_<id>` or `term_<id>`. An options page slug can end in a number too
+	// (`settings_2`), so a prefix that names no taxonomy stays an options page.
+	if (
+		preg_match( '/^(?<prefix>[a-z0-9_-]+)_(?<id>\d+)$/i', $context, $matches )
+		&& ! rdcfe_is_options_page_slug( $context )
+		&& ( in_array( strtolower( $matches['prefix'] ), array( 'term', 'category', 'post_tag' ), true ) || taxonomy_exists( strtolower( $matches['prefix'] ) ) )
+	) {
 		return array(
 			'type' => 'term',
 			'id'   => (int) $matches['id'],
@@ -656,19 +787,63 @@ function rdcfe_read_raw_field_value( string $field_name, array $context, mixed $
  *
  * @since 1.0.0
  *
- * @param string            $field_name The field name/key.
+ * The value is formatted with the field's settings (return format and so on), using
+ * the field defined for that object: a user field with the same name as a post
+ * field does not change how the post value is formatted.
+ *
+ * @since 1.0.0
+ * @since 1.2.6 `group.sub_field` reads one sub-field of a Group field.
+ *
+ * @param string            $field_name The field name/key, or `group.sub_field`.
  * @param int|string|null   $post_id    Optional. Post ID, options page slug, or context string.
  *                                       Use `null` for the current post, `'option'` for an
- *                                       options page field, `'user_2'` / `'term_5'` for user or
- *                                       term meta, or the options page menu slug directly.
+ *                                       options page field, `'user_2'` / `'term_5'` /
+ *                                       `'<taxonomy>_5'` for user or term meta, or the options
+ *                                       page menu slug directly. Cast an ID that comes from a
+ *                                       request or block attribute to `(int)`.
  * @param mixed             $default    Optional. Default value if field is empty.
  * @return mixed The field value.
  */
 function rdcfe_get_field( string $field_name, int|string|null $post_id = null, mixed $default = '' ): mixed {
-	$context = rdcfe_parse_field_context( $post_id );
-	$value   = rdcfe_read_raw_field_value( $field_name, $context, $default );
+	return rdcfe_get_field_in_context( $field_name, rdcfe_parse_field_context( $post_id ), $default );
+}
 
-	return rdcfe_format_field_value( $field_name, $value, $default );
+/**
+ * Read and format a field of a parsed context.
+ *
+ * @since 1.2.6
+ * @internal Use rdcfe_get_field(), rdcfe_get_term_field() or rdcfe_get_option().
+ *
+ * @param string               $field_name Field name, or `group.sub_field`.
+ * @param array<string, mixed> $context    Parsed context from rdcfe_parse_field_context().
+ * @param mixed                $default    Default when empty.
+ * @return mixed
+ */
+function rdcfe_get_field_in_context( string $field_name, array $context, mixed $default = '' ): mixed {
+	$path = explode( '.', $field_name );
+	$name = (string) array_shift( $path );
+
+	if ( 'option' === ( $context['type'] ?? '' ) && '' === (string) ( $context['slug'] ?? '' ) ) {
+		$context['slug'] = rdcfe_find_options_page_slug_for_field( $name );
+	}
+
+	$value = rdcfe_read_raw_field_value( $name, $context, $default );
+
+	if ( array() === $path ) {
+		return rdcfe_format_field_value( $name, $value, $default, $context );
+	}
+
+	// A Group field's value holds its sub-fields, each formatted with its own settings.
+	if ( 'group' !== ( rdcfe_find_field_definition( $name, $context )['type'] ?? '' ) ) {
+		return $default;
+	}
+
+	$value = rdcfe_format_field_value( $name, $value, null, $context );
+	foreach ( $path as $key ) {
+		$value = is_array( $value ) ? ( $value[ $key ] ?? null ) : null;
+	}
+
+	return ( null === $value || '' === $value || array() === $value ) ? $default : $value;
 }
 
 /**
@@ -704,59 +879,80 @@ function rdcfe_delete_field( string $field_name, int $post_id ): bool {
  * Get a term meta field value.
  *
  * @since 1.0.0
+ * @since 1.2.6 The value is formatted with the field's settings, as rdcfe_get_field() does.
  *
- * @param string   $field_name The field name/key.
+ * @param string   $field_name The field name/key, or `group.sub_field`.
  * @param int      $term_id    The term ID.
  * @param mixed    $default    Optional. Default value if field is empty.
  * @return mixed The field value.
  */
 function rdcfe_get_term_field( string $field_name, int $term_id, mixed $default = '' ): mixed {
-	$value = get_term_meta( $term_id, $field_name, true );
-	return '' !== $value ? $value : $default;
+	return rdcfe_get_field_in_context(
+		$field_name,
+		array(
+			'type' => 'term',
+			'id'   => $term_id,
+			'slug' => '',
+		),
+		$default
+	);
 }
 
 /**
  * Get an option value from an options page.
  *
  * @since 1.0.0
+ * @since 1.2.6 Values are formatted with the field settings, as rdcfe_get_field() does.
  *
  * @param string $menu_slug  The options page menu slug.
- * @param string $field_name The field name within the options page.
+ * @param string $field_name The field name within the options page, or `group.sub_field`.
+ *                           Empty for all values of the page.
  * @param mixed  $default    Optional. Default value if not set.
  * @return mixed The option value.
  */
 function rdcfe_get_option( string $menu_slug, string $field_name = '', mixed $default = '' ): mixed {
-	if ( '' === $field_name ) {
-		if ( class_exists( '\RDCFE\Admin\OptionsPageStorage' ) && class_exists( '\RDCFE\Config\ConfigRepository' ) ) {
-			$page_data = array();
-			$repo      = new \RDCFE\Config\ConfigRepository();
-			foreach ( $repo->get_all( 'options_page', 'publish' ) as $config ) {
-				$data = (array) ( $config['data'] ?? array() );
-				if ( rdcfe_resolve_options_page_menu_slug( $config, $data ) === sanitize_key( $menu_slug ) ) {
-					$page_data = $data;
-					break;
-				}
-			}
+	$context = array(
+		'type' => 'option',
+		'id'   => 0,
+		'slug' => sanitize_key( $menu_slug ),
+	);
 
-			return \RDCFE\Admin\OptionsPageStorage::read( sanitize_key( $menu_slug ), $page_data );
+	if ( '' !== $field_name ) {
+		return rdcfe_get_field_in_context( $field_name, $context, $default );
+	}
+
+	if ( class_exists( '\RDCFE\Admin\OptionsPageStorage' ) && class_exists( '\RDCFE\Config\ConfigRepository' ) ) {
+		$page_data = array();
+		$repo      = new \RDCFE\Config\ConfigRepository();
+		foreach ( $repo->get_all( 'options_page', 'publish' ) as $config ) {
+			$data = (array) ( $config['data'] ?? array() );
+			if ( rdcfe_resolve_options_page_menu_slug( $config, $data ) === sanitize_key( $menu_slug ) ) {
+				$page_data = $data;
+				break;
+			}
 		}
 
+		$values = \RDCFE\Admin\OptionsPageStorage::read( sanitize_key( $menu_slug ), $page_data );
+	} else {
 		$prefix     = class_exists( '\RDCFE\Admin\OptionsPageStorage' )
 			? \RDCFE\Admin\OptionsPageStorage::KEY_PREFIX
 			: 'rdcfe_options_';
 		$legacy_key = 0 === strpos( $menu_slug, $prefix )
 			? $menu_slug
 			: $prefix . sanitize_key( $menu_slug );
-		$option     = get_option( $legacy_key, array() );
-
-		return is_array( $option ) ? $option : array();
+		$values     = get_option( $legacy_key, array() );
 	}
 
-	if ( class_exists( '\RDCFE\Admin\OptionsPageRegistrar' ) ) {
-		return \RDCFE\Admin\OptionsPageRegistrar::get_option( sanitize_key( $menu_slug ), $field_name, $default );
+	if ( ! is_array( $values ) ) {
+		return array();
 	}
 
-	return rdcfe_get_field( $field_name, $menu_slug, $default );
+	// An empty value stays as stored, as before.
+	foreach ( $values as $name => $value ) {
+		$values[ $name ] = rdcfe_format_field_value( (string) $name, $value, $value, $context );
+	}
+
+	return $values;
 }
 
 /**
@@ -771,79 +967,67 @@ function rdcfe_is_active(): bool {
 }
 
 /**
- * Get all registered post types (from database + local).
+ * Published configurations of a type, saved in the DFE admin, keyed by their key or slug.
+ *
+ * @since 1.2.6
+ * @internal Use rdcfe_get_post_types(), rdcfe_get_taxonomies() or rdcfe_get_field_groups().
+ *
+ * @param string $config_type `post_type`, `taxonomy` or `field_group`.
+ * @return array<string, array<string, mixed>> Key => configuration data.
+ */
+function rdcfe_get_saved_configs( string $config_type ): array {
+	if ( ! class_exists( '\RDCFE\Plugin' ) ) {
+		return array();
+	}
+
+	$out = array();
+	foreach ( \RDCFE\Plugin::get_instance()->get_config_repository()->get_all( $config_type, 'publish' ) as $config ) {
+		$data = (array) ( $config['data'] ?? array() );
+		$key  = (string) ( $data['key'] ?? '' );
+		$key  = '' !== $key ? $key : (string) ( $data['slug'] ?? '' );
+		$key  = '' !== $key ? $key : (string) ( $config['slug'] ?? '' );
+
+		$out[ '' !== $key ? $key : (string) $config['id'] ] = $data;
+	}
+
+	return $out;
+}
+
+/**
+ * Get all registered post types: registered with PHP and saved in the admin (published).
  *
  * @since 1.0.0
+ * @since 1.2.6 Saved post types are included.
  *
- * @return array Array of post type configurations.
+ * @return array Array of post type configurations, by slug. A saved one replaces a PHP one with the same slug.
  */
 function rdcfe_get_post_types(): array {
-	$local = RDCFE_Local_Store::get_post_types();
-	
-	// If plugin is fully loaded, also get database configs.
-	if ( function_exists( 'RDCFE\\Plugin::get_instance' ) ) {
-		$plugin = \RDCFE\Plugin::get_instance();
-		$repo   = $plugin->get_config_repository();
-		if ( $repo ) {
-			$db_configs = $repo->get_by_type( 'post_type' );
-			foreach ( $db_configs as $config ) {
-				$local[ $config['data']['slug'] ?? '' ] = $config['data'] ?? array();
-			}
-		}
-	}
-
-	return $local;
+	return array_replace( RDCFE_Local_Store::get_post_types(), rdcfe_get_saved_configs( 'post_type' ) );
 }
 
 /**
- * Get all registered taxonomies (from database + local).
+ * Get all registered taxonomies: registered with PHP and saved in the admin (published).
  *
  * @since 1.0.0
+ * @since 1.2.6 Saved taxonomies are included.
  *
- * @return array Array of taxonomy configurations.
+ * @return array Array of taxonomy configurations, by slug. A saved one replaces a PHP one with the same slug.
  */
 function rdcfe_get_taxonomies(): array {
-	$local = RDCFE_Local_Store::get_taxonomies();
-	
-	// If plugin is fully loaded, also get database configs.
-	if ( function_exists( 'RDCFE\\Plugin::get_instance' ) ) {
-		$plugin = \RDCFE\Plugin::get_instance();
-		$repo   = $plugin->get_config_repository();
-		if ( $repo ) {
-			$db_configs = $repo->get_by_type( 'taxonomy' );
-			foreach ( $db_configs as $config ) {
-				$local[ $config['data']['slug'] ?? '' ] = $config['data'] ?? array();
-			}
-		}
-	}
-
-	return $local;
+	return array_replace( RDCFE_Local_Store::get_taxonomies(), rdcfe_get_saved_configs( 'taxonomy' ) );
 }
 
 /**
- * Get all registered field groups (from database + local).
+ * Get all field groups: registered with PHP and saved in the admin (published).
  *
  * @since 1.0.0
+ * @since 1.2.6 Saved field groups are included.
  *
- * @return array Array of field group configurations.
+ * @return array Array of field group configurations, by key (saved groups: by slug). A saved
+ *               one replaces a PHP one with the same key.
  */
 function rdcfe_get_field_groups(): array {
-	$local = RDCFE_Local_Store::get_field_groups();
-	
-	// If plugin is fully loaded, also get database configs.
-	if ( function_exists( 'RDCFE\\Plugin::get_instance' ) ) {
-		$plugin = \RDCFE\Plugin::get_instance();
-		$repo   = $plugin->get_config_repository();
-		if ( $repo ) {
-			$db_configs = $repo->get_by_type( 'field_group' );
-			foreach ( $db_configs as $config ) {
-				$key          = $config['data']['key'] ?? $config['data']['slug'] ?? '';
-				$local[ $key ] = $config['data'] ?? array();
-			}
-		}
-	}
-
-	return $local;
+	return array_replace( RDCFE_Local_Store::get_field_groups(), rdcfe_get_saved_configs( 'field_group' ) );
 }
 
 /**

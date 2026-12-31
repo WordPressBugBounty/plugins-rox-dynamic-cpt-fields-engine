@@ -101,6 +101,34 @@ abstract class AbstractFieldType implements FieldTypeInterface {
 	}
 
 	/**
+	 * The `return_format` values `format()` knows, value => what it gives.
+	 *
+	 * The first one is what a field without `return_format` gets. Empty when the
+	 * type has no return format. Read by the MCP `list-field-types` tool.
+	 *
+	 * @since 1.2.6
+	 *
+	 * @return array<string, string>
+	 */
+	public function get_return_formats(): array {
+		return array();
+	}
+
+	/**
+	 * Return formats of a choice field (select, radio, checkbox), see
+	 * `format_choice_value()`.
+	 *
+	 * @return array<string, string>
+	 */
+	protected function choice_return_formats(): array {
+		return array(
+			'key'   => 'The stored option value (a list of them when several can be chosen).',
+			'label' => 'The option label.',
+			'both'  => 'An object {"value": ..., "label": ...} for each chosen option.',
+		);
+	}
+
+	/**
 	 * Validate the field value.
 	 *
 	 * @param mixed                $value The value to validate.
@@ -208,6 +236,40 @@ abstract class AbstractFieldType implements FieldTypeInterface {
 		}
 
 		return $normalized;
+	}
+
+	/**
+	 * A choice field's value in its return format.
+	 *
+	 * `return_format`: `key` (default, the stored key), `label` (the choice's
+	 * label) or `both` (`[ 'value' => key, 'label' => label ]`). Any other value,
+	 * such as the `array` older editors saved on every field, means `key`.
+	 *
+	 * @param mixed                $value Stored key, or a list of keys.
+	 * @param array<string, mixed> $field The field configuration.
+	 * @return mixed
+	 */
+	protected function format_choice_value( mixed $value, array $field ): mixed {
+		$format = (string) ( $field['return_format'] ?? 'key' );
+		if ( ! in_array( $format, array( 'label', 'both' ), true ) || '' === $value || null === $value ) {
+			return $value;
+		}
+
+		$choices = $this->get_field_choices( $field );
+		$one     = static function ( mixed $key ) use ( $choices, $format ): mixed {
+			if ( ! is_scalar( $key ) ) {
+				return $key;
+			}
+
+			$label = $choices[ (string) $key ] ?? (string) $key;
+
+			return 'label' === $format ? $label : array(
+				'value' => (string) $key,
+				'label' => $label,
+			);
+		};
+
+		return is_array( $value ) ? array_values( array_map( $one, $value ) ) : $one( $value );
 	}
 
 	/**

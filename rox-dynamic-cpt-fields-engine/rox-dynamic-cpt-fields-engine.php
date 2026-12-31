@@ -3,7 +3,7 @@
  * Plugin Name: Dynamic Fields Engine
  * Plugin URI: https://dynamicfieldsengine.com/
  * Description: Build Custom Post Types, Taxonomies, Custom Fields, Queries, and Listings from one unified interface.
- * Version: 1.2.5
+ * Version: 1.2.6
  * Author: Roxnor,  Wpmet
  * Author URI: https://wpmet.com
  * License: GPL v2 or later
@@ -93,7 +93,7 @@ if ( defined( 'RDCFE_VERSION' ) ) {
 }
 
 // Plugin constants.
-define( 'RDCFE_VERSION', '1.2.5' );
+define( 'RDCFE_VERSION', '1.2.6' );
 
 /*
  * What this Free offers to Pro, as a whole number. Pro reads it to switch off

@@ -1499,46 +1499,12 @@ class FieldGroupManager {
 	public function get_field_value( int $post_id, string $field_name, bool $format = true ): mixed {
 		$value = get_post_meta( $post_id, $field_name, true );
 
-		if ( ! $format ) {
+		if ( ! $format || ! function_exists( 'rdcfe_format_field_value' ) ) {
 			return $value;
 		}
 
-		// Find field configuration to format value.
-		$field_config = $this->find_field_config( $field_name );
-
-		if ( ! $field_config ) {
-			return $value;
-		}
-
-		$field_type = FieldTypeRegistry::get_instance()->get( $field_config['type'] ?? 'text' );
-
-		if ( $field_type ) {
-			return $field_type->format( $value, $field_config );
-		}
-
-		return $value;
-	}
-
-	/**
-	 * Find field configuration by name.
-	 *
-	 * @param string $field_name The field name.
-	 * @return array<string, mixed>|null
-	 */
-	private function find_field_config( string $field_name ): ?array {
-		$field_groups = $this->get_all_field_groups();
-
-		foreach ( $field_groups as $group ) {
-			$fields = $group['data']['fields'] ?? array();
-
-			foreach ( $fields as $field ) {
-				if ( ( $field['name'] ?? '' ) === $field_name ) {
-					return $field;
-				}
-			}
-		}
-
-		return null;
+		// The field defined for this post, as rdcfe_get_field() uses.
+		return rdcfe_format_field_value( $field_name, $value, $value, $post_id );
 	}
 
 	/**
@@ -1552,6 +1518,19 @@ class FieldGroupManager {
 
 		if ( empty( $key ) ) {
 			return false;
+		}
+
+		// A group without location rules is shown nowhere; say so to the developer.
+		if ( array() === LocationMatcher::normalize_location_groups( (array) ( $config['location'] ?? array() ) ) ) {
+			_doing_it_wrong(
+				'rdcfe_add_local_field_group',
+				sprintf(
+					/* translators: %s: field group key */
+					esc_html__( 'The field group %s has no location rules, so it is not shown on any screen. Add at least one rule to its location.', 'rox-dynamic-cpt-fields-engine' ),
+					esc_html( (string) $key )
+				),
+				'1.2.6'
+			);
 		}
 
 		// Normalize the config to match database format.

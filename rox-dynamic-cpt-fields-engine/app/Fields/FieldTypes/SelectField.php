@@ -119,5 +119,27 @@ class SelectField extends AbstractFieldType {
 
 		return $value;
 	}
-}
 
+	/**
+	 * Format the field value: the stored key, the choice's label, or both,
+	 * per the field's `return_format`.
+	 *
+	 * @param mixed                $value The raw value.
+	 * @param array<string, mixed> $field The field configuration.
+	 * @return mixed
+	 */
+	public function format( mixed $value, array $field ): mixed {
+		return $this->format_choice_value( $value, $field );
+	}
+
+	/**
+	 * The `return_format` values `format()` knows; the first is the default.
+	 *
+	 * @since 1.2.6
+	 *
+	 * @return array<string, string>
+	 */
+	public function get_return_formats(): array {
+		return $this->choice_return_formats();
+	}
+}

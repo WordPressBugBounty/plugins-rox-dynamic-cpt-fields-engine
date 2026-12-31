@@ -305,6 +305,18 @@ final class Plugin {
 		// Field values in the REST API.
 		Fields\MetaRegistration::init();
 
+		// Fields in core blocks (Block Bindings source `rdcfe/field`).
+		Fields\BlockBindings::init();
+
+		// A configuration saved or deleted in this request: read field definitions again.
+		// The repository hooks run after its data is written (`save_post` runs before);
+		// `save_post` and `deleted_post` cover changes made without the repository.
+		foreach ( array( 'rdcfe_config_created', 'rdcfe_config_updated', 'rdcfe_config_deleted', 'rdcfe_config_status_updated' ) as $hook ) {
+			add_action( $hook, array( Fields\FieldResolver::class, 'flush' ) );
+		}
+		add_action( 'save_post_' . Config\ConfigPostType::POST_TYPE, array( Fields\FieldResolver::class, 'flush' ) );
+		add_action( 'deleted_post', array( Fields\FieldResolver::class, 'flush' ) );
+
 		// Initialize field groups (admin only for meta boxes).
 		if ( is_admin() ) {
 			$this->init_field_groups();

@@ -236,6 +236,9 @@ class Validator {
 			$result->add_error( 'location', __( 'At least one location rule is required.', 'rox-dynamic-cpt-fields-engine' ), 'required' );
 		} elseif ( ! is_array( $config['location'] ) ) {
 			$result->add_error( 'location', __( 'Location must be an array.', 'rox-dynamic-cpt-fields-engine' ), 'invalid_type' );
+		} elseif ( array() === \RDCFE\Fields\LocationMatcher::normalize_location_groups( $config['location'] ) ) {
+			// `[[]]` is not empty, but holds no rule: the group would show nowhere.
+			$result->add_error( 'location', __( 'The location has no rule, so this field group would not show anywhere. Add at least one location rule, then save again.', 'rox-dynamic-cpt-fields-engine' ), 'required' );
 		}
 
 		// Validate fields array.

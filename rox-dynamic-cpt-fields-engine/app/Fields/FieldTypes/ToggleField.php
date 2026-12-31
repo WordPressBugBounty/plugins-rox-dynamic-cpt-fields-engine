@@ -49,9 +49,10 @@ class ToggleField extends AbstractFieldType {
 		$this->render_wrapper(
 			$field,
 			function () use ( $field, $value ) {
-				$checked    = (bool) $value;
-				$on_label   = $field['on_label'] ?? __( 'On', 'rox-dynamic-cpt-fields-engine' );
-				$off_label  = $field['off_label'] ?? __( 'Off', 'rox-dynamic-cpt-fields-engine' );
+				$checked   = (bool) $value;
+				// A cleared label is saved as ''.
+				$on_label  = (string) ( $field['on_label'] ?? '' ) ?: __( 'On', 'rox-dynamic-cpt-fields-engine' );
+				$off_label = (string) ( $field['off_label'] ?? '' ) ?: __( 'Off', 'rox-dynamic-cpt-fields-engine' );
 
 				echo '<label class="rdcfe-toggle">';
 				echo '<input type="hidden" name="' . esc_attr( $field['name'] ) . '" value="0" />';
@@ -103,12 +104,38 @@ class ToggleField extends AbstractFieldType {
 	/**
 	 * Format the field value.
 	 *
+	 * `return_format`: `bool` (default) gives true / false; `label` gives the
+	 * field's On / Off label ("On" / "Off" when none is set). Any other value
+	 * means `bool`.
+	 *
 	 * @param mixed                $value The raw value.
 	 * @param array<string, mixed> $field The field configuration.
-	 * @return bool
+	 * @return bool|string
 	 */
-	public function format( mixed $value, array $field ): bool {
-		return (bool) $value;
+	public function format( mixed $value, array $field ): bool|string {
+		$on = is_scalar( $value ) && filter_var( $value, FILTER_VALIDATE_BOOLEAN );
+
+		if ( 'label' !== ( $field['return_format'] ?? 'bool' ) ) {
+			return $on;
+		}
+
+		$label = $on ? ( $field['on_label'] ?? '' ) : ( $field['off_label'] ?? '' );
+
+		return '' !== (string) $label ? (string) $label : ( $on ? __( 'On', 'rox-dynamic-cpt-fields-engine' ) : __( 'Off', 'rox-dynamic-cpt-fields-engine' ) );
+	}
+
+	/**
+	 * The `return_format` values `format()` knows; the first is the default.
+	 *
+	 * @since 1.2.6
+	 *
+	 * @return array<string, string>
+	 */
+	public function get_return_formats(): array {
+		return array(
+			'bool'  => 'true or false.',
+			'label' => 'The field\'s on_label or off_label text ("On" / "Off" when they are empty).',
+		);
 	}
 }
 

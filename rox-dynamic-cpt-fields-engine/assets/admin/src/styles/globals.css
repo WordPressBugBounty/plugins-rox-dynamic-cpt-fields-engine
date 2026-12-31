@@ -1091,6 +1091,16 @@
     padding: 0 !important;
   }
 
+  /* Location rule value picker: the search sits in the dropdown header, which draws the line. */
+  .rdcfe-picker-search input[type=text] {
+    border: none !important;
+    outline: none !important;
+    box-shadow: none !important;
+    background: transparent !important;
+    min-height: auto !important;
+    padding: 0 !important;
+  }
+
   .rdcfe-search-box input::placeholder {
     color: hsl(var(--rdcfe-muted-foreground) / 0.6);
   }

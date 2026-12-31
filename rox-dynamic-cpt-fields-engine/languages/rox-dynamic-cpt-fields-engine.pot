@@ -2,21 +2,23 @@
 # This file is distributed under the GPL v2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Dynamic Fields Engine 1.2.5\n"
+"Project-Id-Version: Dynamic Fields Engine 1.2.6\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/rox-dynamic-cpt-fields-engine\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-20T14:26:42+00:00\n"
+"POT-Creation-Date: 2026-12-31T10:37:23+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: rox-dynamic-cpt-fields-engine\n"
 
 #. Plugin Name of the plugin
 #: rox-dynamic-cpt-fields-engine.php
-#: app/Mcp/McpBootstrap.php:130
+#: app/Fields/BlockBindings.php:86
+#: app/Fields/BlockBindings.php:351
+#: app/Mcp/McpBootstrap.php:131
 msgid "Dynamic Fields Engine"
 msgstr ""
 
@@ -352,13 +354,15 @@ msgid "No fields configured."
 msgstr ""
 
 #: app/Fields/CPTMetaFieldsManager.php:1033
-#: app/Fields/FieldTypes/ToggleField.php:53
+#: app/Fields/FieldTypes/ToggleField.php:54
+#: app/Fields/FieldTypes/ToggleField.php:124
 #: app/Fields/TaxonomyMetaFieldsManager.php:1065
 msgid "On"
 msgstr ""
 
 #: app/Fields/CPTMetaFieldsManager.php:1034
-#: app/Fields/FieldTypes/ToggleField.php:54
+#: app/Fields/FieldTypes/ToggleField.php:55
+#: app/Fields/FieldTypes/ToggleField.php:124
 #: app/Fields/TaxonomyMetaFieldsManager.php:1066
 msgid "Off"
 msgstr ""
@@ -391,9 +395,9 @@ msgstr ""
 #. translators: %s: field label
 #: app/Fields/CPTMetaFieldsManager.php:1361
 #: app/Fields/FieldGroupManager.php:409
-#: app/Fields/FieldTypes/AbstractFieldType.php:117
-#: app/Mcp/Services/ContentFields.php:474
-#: app/Mcp/Services/ContentFields.php:498
+#: app/Fields/FieldTypes/AbstractFieldType.php:145
+#: app/Mcp/Services/ContentFields.php:652
+#: app/Mcp/Services/ContentFields.php:676
 #, php-format
 msgid "%s is required."
 msgstr ""
@@ -402,7 +406,7 @@ msgstr ""
 #: app/Fields/CPTMetaFieldsManager.php:1378
 #: app/Fields/FieldGroupManager.php:424
 #: app/Fields/FieldTypes/UrlField.php:134
-#: app/Mcp/Services/ContentFields.php:529
+#: app/Mcp/Services/ContentFields.php:707
 #, php-format
 msgid "%s must be a valid URL."
 msgstr ""
@@ -411,7 +415,7 @@ msgstr ""
 #: app/Fields/CPTMetaFieldsManager.php:1387
 #: app/Fields/FieldGroupManager.php:433
 #: app/Fields/FieldTypes/EmailField.php:116
-#: app/Mcp/Services/ContentFields.php:534
+#: app/Mcp/Services/ContentFields.php:712
 #, php-format
 msgid "%s must be a valid email address."
 msgstr ""
@@ -492,6 +496,12 @@ msgstr ""
 msgid "Custom Fields"
 msgstr ""
 
+#. translators: %s: field group key
+#: app/Fields/FieldGroupManager.php:1529
+#, php-format
+msgid "The field group %s has no location rules, so it is not shown on any screen. Add at least one rule to its location."
+msgstr ""
+
 #. translators: %s: field type, e.g. repeater
 #: app/Fields/FieldTypeRegistry.php:261
 #, php-format
@@ -504,7 +514,7 @@ msgstr ""
 msgid "This field uses the \"%s\" field type, which is not available. The plugin that adds it may be inactive, or the type was mistyped. Change the field's type to edit it. The saved value is kept."
 msgstr ""
 
-#: app/Fields/FieldTypes/AbstractFieldType.php:118
+#: app/Fields/FieldTypes/AbstractFieldType.php:146
 #: app/Fields/FieldTypes/ColorField.php:140
 #: app/Fields/FieldTypes/DateField.php:187
 #: app/Fields/FieldTypes/DateField.php:200
@@ -567,7 +577,7 @@ msgstr ""
 
 #. translators: %s: field label
 #: app/Fields/FieldTypes/NumberField.php:158
-#: app/Mcp/Services/ContentFields.php:544
+#: app/Mcp/Services/ContentFields.php:722
 #, php-format
 msgid "%s must be a number."
 msgstr ""
@@ -823,6 +833,10 @@ msgstr ""
 
 #: app/Mcp/Abilities/Config/ListConfigs.php:40
 msgid "List configurations"
+msgstr ""
+
+#: app/Mcp/Abilities/Config/ListLocationValues.php:44
+msgid "List location rule values"
 msgstr ""
 
 #: app/Mcp/Abilities/Config/SetConfigStatus.php:37
@@ -1388,7 +1402,7 @@ msgid "List field types"
 msgstr ""
 
 #. translators: %s: configuration type keys, for example "post_type, taxonomy, field_group, options_page".
-#: app/Mcp/McpBootstrap.php:132
+#: app/Mcp/McpBootstrap.php:133
 #, php-format
 msgid "Manage configurations of these types: %s; and, when allowed, the posts of the post types it manages."
 msgstr ""
@@ -1426,139 +1440,139 @@ msgid "Options page"
 msgstr ""
 
 #. translators: %s: field label
-#: app/Mcp/Services/ContentFields.php:491
+#: app/Mcp/Services/ContentFields.php:669
 #, php-format
 msgid "%s takes ids (a number, or a list of numbers)."
 msgstr ""
 
 #. translators: %s: field label
-#: app/Mcp/Services/ContentFields.php:506
+#: app/Mcp/Services/ContentFields.php:684
 #, php-format
 msgid "%s takes one id, not a list."
 msgstr ""
 
 #. translators: 1: field label, 2: maximum
-#: app/Mcp/Services/ContentFields.php:513
+#: app/Mcp/Services/ContentFields.php:691
 #, php-format
 msgid "%1$s takes at most %2$d ids."
 msgstr ""
 
 #. translators: %s: field label
-#: app/Mcp/Services/ContentFields.php:521
+#: app/Mcp/Services/ContentFields.php:699
 #, php-format
 msgid "%s takes a single value, not a list."
 msgstr ""
 
 #. translators: %s: field label
-#: app/Mcp/Services/ContentFields.php:539
+#: app/Mcp/Services/ContentFields.php:717
 #, php-format
 msgid "%s must be a date as YYYY-MM-DD."
 msgstr ""
 
 #. translators: %s: field label
-#: app/Mcp/Services/ContentFields.php:562
+#: app/Mcp/Services/ContentFields.php:740
 #, php-format
 msgid "%s: this value has the wrong shape for the field type."
 msgstr ""
 
 #. translators: 1: field label, 2: value, 3: value it would be saved as
-#: app/Mcp/Services/ContentFields.php:574
+#: app/Mcp/Services/ContentFields.php:752
 #, php-format
 msgid "%1$s would save %2$s as %3$s: the field takes whole numbers only (its step is 1). Send a whole number, or change the field's step first."
 msgstr ""
 
 #. translators: 1: field label, 2: ids, 3: what they must be
-#: app/Mcp/Services/ContentFields.php:590
+#: app/Mcp/Services/ContentFields.php:768
 #, php-format
 msgid "%1$s: these ids are not accepted: %2$s. Each must be %3$s."
 msgstr ""
 
 #. translators: 1: field label, 2: field type
-#: app/Mcp/Services/ContentFields.php:606
+#: app/Mcp/Services/ContentFields.php:784
 #, php-format
 msgid "%1$s: part or all of this value is not accepted by a %2$s field (for example a choice that does not exist, or an id that is not an image in the Media Library). Check the field with list-posts or get-post."
 msgstr ""
 
 #. translators: %s: field label
-#: app/Mcp/Services/ContentFields.php:647
+#: app/Mcp/Services/ContentFields.php:825
 #, php-format
 msgid "%s takes a list of rows, each an object of sub-field values: [ { \"sub_field\": value } ]."
 msgstr ""
 
 #. translators: %s: field label
-#: app/Mcp/Services/ContentFields.php:649
+#: app/Mcp/Services/ContentFields.php:827
 #, php-format
 msgid "%s takes an object of sub-field values: { \"sub_field\": value }."
 msgstr ""
 
 #. translators: %s: where
-#: app/Mcp/Services/ContentFields.php:669
+#: app/Mcp/Services/ContentFields.php:847
 #, php-format
 msgid "%s: must be an object of sub-field values."
 msgstr ""
 
 #. translators: 1: where, 2: sub-field name, 3: list of sub-fields
-#: app/Mcp/Services/ContentFields.php:678
+#: app/Mcp/Services/ContentFields.php:856
 #, php-format
 msgid "%1$s: \"%2$s\" is not a sub-field (sub-fields: %3$s)."
 msgstr ""
 
 #. translators: 1: where, 2: sub-field name, 3: suggestion
-#: app/Mcp/Services/ContentFields.php:680
+#: app/Mcp/Services/ContentFields.php:858
 #, php-format
 msgid "%1$s: \"%2$s\" is not a sub-field (did you mean \"%3$s\"?)."
 msgstr ""
 
 #. translators: 1: field label, 2: minimum
-#: app/Mcp/Services/ContentFields.php:706
+#: app/Mcp/Services/ContentFields.php:884
 #, php-format
 msgid "%1$s needs at least %2$d rows."
 msgstr ""
 
 #. translators: 1: field label, 2: maximum
-#: app/Mcp/Services/ContentFields.php:711
+#: app/Mcp/Services/ContentFields.php:889
 #, php-format
 msgid "%1$s takes at most %2$d rows."
 msgstr ""
 
 #. translators: %s: field label
-#: app/Mcp/Services/ContentFields.php:723
+#: app/Mcp/Services/ContentFields.php:901
 #, php-format
 msgid "%s needs the Pro plugin, which is not active."
 msgstr ""
 
-#: app/Mcp/Services/ContentFields.php:807
+#: app/Mcp/Services/ContentFields.php:985
 msgid "an image in the Media Library (import-media can add one)"
 msgstr ""
 
-#: app/Mcp/Services/ContentFields.php:809
+#: app/Mcp/Services/ContentFields.php:987
 msgid "a file in the Media Library, of an allowed type"
 msgstr ""
 
 #. translators: %s: post types
-#: app/Mcp/Services/ContentFields.php:812
+#: app/Mcp/Services/ContentFields.php:990
 #, php-format
 msgid "a post of: %s"
 msgstr ""
 
 #. translators: %s: roles
-#: app/Mcp/Services/ContentFields.php:816
+#: app/Mcp/Services/ContentFields.php:994
 msgid "an existing user"
 msgstr ""
 
 #. translators: %s: roles
-#: app/Mcp/Services/ContentFields.php:816
+#: app/Mcp/Services/ContentFields.php:994
 #, php-format
 msgid "a user with one of the roles: %s"
 msgstr ""
 
 #. translators: %s: taxonomy
-#: app/Mcp/Services/ContentFields.php:819
+#: app/Mcp/Services/ContentFields.php:997
 #, php-format
 msgid "a term of the taxonomy \"%s\""
 msgstr ""
 
-#: app/Mcp/Services/ContentFields.php:822
+#: app/Mcp/Services/ContentFields.php:1000
 msgid "a valid id"
 msgstr ""
 
@@ -1861,6 +1875,20 @@ msgstr ""
 msgid "The import data (from export)."
 msgstr ""
 
+#: app/REST/Endpoints/LocationValuesEndpoint.php:156
+msgid "No parent (top level)"
+msgstr ""
+
+#. translators: %d: post ID
+#: app/REST/Endpoints/LocationValuesEndpoint.php:173
+#, php-format
+msgid "(no title) #%d"
+msgstr ""
+
+#: app/REST/Endpoints/LocationValuesEndpoint.php:272
+msgid "Default Template"
+msgstr ""
+
 #. translators: %d: free limit number
 #: app/REST/Endpoints/OptionsPagesEndpoint.php:203
 #: app/REST/Endpoints/OptionsPagesEndpoint.php:405
@@ -2046,7 +2074,7 @@ msgstr ""
 #. translators: %s: field name
 #: app/Schema/Validator.php:101
 #: app/Schema/Validator.php:201
-#: app/Schema/Validator.php:566
+#: app/Schema/Validator.php:569
 #, php-format
 msgid "%s must be a boolean value."
 msgstr ""
@@ -2103,101 +2131,105 @@ msgstr ""
 msgid "Location must be an array."
 msgstr ""
 
-#: app/Schema/Validator.php:244
+#: app/Schema/Validator.php:241
+msgid "The location has no rule, so this field group would not show anywhere. Add at least one location rule, then save again."
+msgstr ""
+
+#: app/Schema/Validator.php:247
 msgid "Fields must be an array."
 msgstr ""
 
-#: app/Schema/Validator.php:257
+#: app/Schema/Validator.php:260
 msgid "Invalid position value."
 msgstr ""
 
-#: app/Schema/Validator.php:265
+#: app/Schema/Validator.php:268
 msgid "Invalid style value."
 msgstr ""
 
-#: app/Schema/Validator.php:277
+#: app/Schema/Validator.php:280
 msgid "Match priority must be a number between 0 and 100."
 msgstr ""
 
-#: app/Schema/Validator.php:309
+#: app/Schema/Validator.php:312
 msgid "Label is required."
 msgstr ""
 
-#: app/Schema/Validator.php:321
-#: app/Schema/Validator.php:520
+#: app/Schema/Validator.php:324
+#: app/Schema/Validator.php:523
 msgid "Field name is required."
 msgstr ""
 
-#: app/Schema/Validator.php:330
-#: app/Schema/Validator.php:516
+#: app/Schema/Validator.php:333
+#: app/Schema/Validator.php:519
 msgid "Field label is required."
 msgstr ""
 
-#: app/Schema/Validator.php:335
+#: app/Schema/Validator.php:338
 msgid "Field type is required."
 msgstr ""
 
 #. translators: %s: field type
-#: app/Schema/Validator.php:369
+#: app/Schema/Validator.php:372
 #, php-format
 msgid "Unknown field type: %s"
 msgstr ""
 
-#: app/Schema/Validator.php:383
+#: app/Schema/Validator.php:386
 msgid "Width should be 25, 33, 50, 66, 75, or 100."
 msgstr ""
 
-#: app/Schema/Validator.php:399
+#: app/Schema/Validator.php:402
 msgid "Options are required for this field type."
 msgstr ""
 
 #. translators: %s: field name
-#: app/Schema/Validator.php:488
+#: app/Schema/Validator.php:491
 #, php-format
 msgid "Another field already uses the name \"%s\"."
 msgstr ""
 
-#: app/Schema/Validator.php:536
+#: app/Schema/Validator.php:539
 msgid "Page title is required."
 msgstr ""
 
-#: app/Schema/Validator.php:541
+#: app/Schema/Validator.php:544
 msgid "Menu slug is required."
 msgstr ""
 
-#: app/Schema/Validator.php:552
+#: app/Schema/Validator.php:555
 msgid "Capability must be a string."
 msgstr ""
 
-#: app/Schema/Validator.php:554
+#: app/Schema/Validator.php:557
 msgid "Capability must start with a letter and contain only lowercase letters, numbers, and underscores."
 msgstr ""
 
-#: app/Schema/Validator.php:576
+#: app/Schema/Validator.php:579
 msgid "Position must be an integer."
 msgstr ""
 
-#: app/Schema/Validator.php:582
+#: app/Schema/Validator.php:585
 msgid "Storage mode must be a string."
 msgstr ""
 
-#: app/Schema/Validator.php:584
+#: app/Schema/Validator.php:587
 msgid "Storage mode must be either \"options\" or \"custom\"."
 msgstr ""
 
-#: app/Schema/Validator.php:595
+#: app/Schema/Validator.php:598
 msgid "Custom storage identifier must be a string."
 msgstr ""
 
-#: app/Schema/Validator.php:599
+#: app/Schema/Validator.php:602
 msgid "Custom storage must be a numeric ID or look like \"user_2\", \"term_5\", or \"category_3\"."
 msgstr ""
 
-#: app/Schema/Validator.php:607
+#: app/Schema/Validator.php:610
 msgid "Parent slug must be a string."
 msgstr ""
 
-#: app/Schema/Validator.php:624
+#: app/Schema/Validator.php:627
 msgid "Configuration must have a slug or name."
 msgstr ""
 
@@ -2241,6 +2273,10 @@ msgstr ""
 
 #: assets/build/main.js
 msgid "Post"
+msgstr ""
+
+#: assets/build/main.js
+msgid "Post / Page"
 msgstr ""
 
 #: assets/build/main.js
@@ -4067,6 +4103,26 @@ msgstr ""
 
 #: assets/build/main.js
 msgid " (%s groups)"
+msgstr ""
+
+#: assets/build/main.js
+msgid "Page Template rules need Pro. The location was not changed."
+msgstr ""
+
+#: assets/build/main.js
+msgid "No page or post called \"%s\" was found. Set the location yourself."
+msgstr ""
+
+#: assets/build/main.js
+msgid "No page template called \"%s\" was found. Set the location yourself."
+msgstr ""
+
+#: assets/build/main.js
+msgid "No exact match for \"%1$s\": the location uses \"%2$s\". Check it before saving."
+msgstr ""
+
+#: assets/build/main.js
+msgid "The location could not be looked up. Set it yourself."
 msgstr ""
 
 #: assets/build/main.js
@@ -8916,6 +8972,10 @@ msgid "Subscriber"
 msgstr ""
 
 #: assets/build/main.js
+msgid "Return Format"
+msgstr ""
+
+#: assets/build/main.js
 msgid "Is checked"
 msgstr ""
 
@@ -9080,15 +9140,47 @@ msgid "Multiple"
 msgstr ""
 
 #: assets/build/main.js
+msgid "Value"
+msgstr ""
+
+#: assets/build/main.js
+msgid "Both (array)"
+msgstr ""
+
+#: assets/build/main.js
+msgid "What templates and other plugins get from this field: the saved value, its label, or both."
+msgstr ""
+
+#: assets/build/main.js
+msgid "On Label"
+msgstr ""
+
+#: assets/build/main.js
+msgid "Off Label"
+msgstr ""
+
+#: assets/build/main.js
+msgid "True / False"
+msgstr ""
+
+#: assets/build/main.js
+msgid "On / Off label"
+msgstr ""
+
+#: assets/build/main.js
+msgid "Icon name"
+msgstr ""
+
+#: assets/build/main.js
+msgid "Icon HTML (SVG)"
+msgstr ""
+
+#: assets/build/main.js
 msgid "Multiple Images"
 msgstr ""
 
 #: assets/build/main.js
 msgid "Allow selecting multiple images at once. Stored as comma-separated attachment IDs."
-msgstr ""
-
-#: assets/build/main.js
-msgid "Return Format"
 msgstr ""
 
 #: assets/build/main.js
@@ -9308,6 +9400,14 @@ msgid "No limit"
 msgstr ""
 
 #: assets/build/main.js
+msgid "Blocks can show this field's value on the site. Turn off for private fields."
+msgstr ""
+
+#: assets/build/main.js
+msgid "Use in blocks"
+msgstr ""
+
+#: assets/build/main.js
 msgid "Quick Edit"
 msgstr ""
 
@@ -9389,10 +9489,6 @@ msgstr ""
 
 #: assets/build/main.js
 msgid "Operator"
-msgstr ""
-
-#: assets/build/main.js
-msgid "Value"
 msgstr ""
 
 #: assets/build/main.js
@@ -9530,7 +9626,23 @@ msgid "Remove group"
 msgstr ""
 
 #: assets/build/main.js
-msgid "Enter post ID or slug"
+msgid "Select a user…"
+msgstr ""
+
+#: assets/build/main.js
+msgid "Select a term…"
+msgstr ""
+
+#: assets/build/main.js
+msgid "Select a template…"
+msgstr ""
+
+#: assets/build/main.js
+msgid "Select a page or post…"
+msgstr ""
+
+#: assets/build/main.js
+msgid "e.g. edit_posts"
 msgstr ""
 
 #: assets/build/main.js
@@ -9564,6 +9676,30 @@ msgid "%d group"
 msgid_plural "%d groups"
 msgstr[0] ""
 msgstr[1] ""
+
+#: assets/build/main.js
+msgid "Not found"
+msgstr ""
+
+#: assets/build/main.js
+msgid "Could not load the list."
+msgstr ""
+
+#: assets/build/main.js
+msgid "Select…"
+msgstr ""
+
+#: assets/build/main.js
+msgid "Clear"
+msgstr ""
+
+#: assets/build/main.js
+msgid "Search…"
+msgstr ""
+
+#: assets/build/main.js
+msgid "Nothing found."
+msgstr ""
 
 #: assets/build/main.js
 msgid "Include / Exclude"
@@ -12355,10 +12491,6 @@ msgstr ""
 
 #: assets/build/main.js
 msgid "Fullwidth"
-msgstr ""
-
-#: assets/build/main.js
-msgid "Clear"
 msgstr ""
 
 #: assets/build/main.js

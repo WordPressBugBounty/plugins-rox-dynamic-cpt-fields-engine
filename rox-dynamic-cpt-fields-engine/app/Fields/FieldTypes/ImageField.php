@@ -278,4 +278,19 @@ class ImageField extends AbstractFieldType {
 		$ids = $this->parse_ids( $default );
 		return $ids[0] ?? 0;
 	}
+
+	/**
+	 * The `return_format` values `format()` knows; the first is the default.
+	 *
+	 * @since 1.2.6
+	 *
+	 * @return array<string, string>
+	 */
+	public function get_return_formats(): array {
+		return array(
+			'id'    => 'The attachment id (a list of ids when several images are allowed).',
+			'url'   => 'The image URL at the field\'s preview size.',
+			'array' => 'An object with id, url, alt, title, width and height.',
+		);
+	}
 }

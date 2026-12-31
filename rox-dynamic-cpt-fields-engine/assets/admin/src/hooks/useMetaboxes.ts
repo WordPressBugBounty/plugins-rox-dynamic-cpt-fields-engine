@@ -50,7 +50,7 @@ export const DEFAULT_MATCH_PRIORITY = 10;
 // catalogue elsewhere uses this export.
 export const FREE_LOCATION_PARAMS = [
   { value: 'post_type', label: __('Post Type', 'rox-dynamic-cpt-fields-engine'), group: __('Post', 'rox-dynamic-cpt-fields-engine') },
-  { value: 'post', label: __('Post', 'rox-dynamic-cpt-fields-engine'), group: __('Post', 'rox-dynamic-cpt-fields-engine') },
+  { value: 'post', label: __('Post / Page', 'rox-dynamic-cpt-fields-engine'), group: __('Post', 'rox-dynamic-cpt-fields-engine') },
   { value: 'post_status', label: __('Post Status', 'rox-dynamic-cpt-fields-engine'), group: __('Post', 'rox-dynamic-cpt-fields-engine') },
   { value: 'taxonomy', label: __('Taxonomy', 'rox-dynamic-cpt-fields-engine'), group: __('Term', 'rox-dynamic-cpt-fields-engine') },
   { value: 'term', label: __('Term', 'rox-dynamic-cpt-fields-engine'), group: __('Term', 'rox-dynamic-cpt-fields-engine') },
@@ -194,7 +194,7 @@ function apiDataToFormData(config: MetaboxConfig): MetaboxFormData {
         multiple: (field.multiple as boolean) || undefined,
         min_search_characters: (field.min_search_characters as number) || undefined,
         options_layout: (field.options_layout as 'vertical' | 'horizontal') || undefined,
-        return_format: (field.return_format as 'array' | 'url' | 'id' | 'object') || undefined,
+        return_format: (field.return_format as MetaField['return_format']) || undefined,
         // Group/Repeater sub-fields (recursively normalized)
         sub_fields: field.sub_fields ? (field.sub_fields as MetaField[]) : undefined,
         // Repeater/Gallery min/max
@@ -368,7 +368,7 @@ export function createEmptyMetaField(): MetaField {
     multiple: false,
     min_search_characters: 3,
     options_layout: 'vertical',
-    return_format: 'array',
+    // No return_format: a text field has none; changing the type sets that type's default.
   };
 }
 

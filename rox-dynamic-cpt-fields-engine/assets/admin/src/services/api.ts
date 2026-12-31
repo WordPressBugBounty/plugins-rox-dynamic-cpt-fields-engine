@@ -183,7 +183,10 @@ async function apiRequest<T>(
   options: RequestInit = {}
 ): Promise<ApiResponse<T>> {
   const settings = getSettings();
-  const url = `${settings.restUrl}${endpoint}`;
+  // With plain permalinks restUrl is `...?rest_route=/ns/`, so an endpoint's own query must join with `&`.
+  const url = settings.restUrl.includes('?') && endpoint.includes('?')
+    ? `${settings.restUrl}${endpoint.replace('?', '&')}`
+    : `${settings.restUrl}${endpoint}`;
 
   try {
     let response = await performFetch(url, options);
@@ -498,6 +501,26 @@ export const optionsPagesApi = {
     post<OptionsPageConfig>(`options-pages/${id}/duplicate`, { title }),
   toggleStatus: (id: number, status: 'publish' | 'draft') =>
     put<{ id: number; status: string }>(`options-pages/${id}/status`, { status }),
+};
+
+// Location Rules value pickers
+export type LocationValueType = 'post' | 'post_parent' | 'term' | 'user' | 'template';
+
+export interface LocationValueOption {
+  value: string;
+  label: string;
+  /** Post type, taxonomy, login or the post types of a template. */
+  meta: string;
+}
+
+export const locationValuesApi = {
+  /** Search, or load the given IDs (`include`) to show a saved value. */
+  get: (type: LocationValueType, search = '', include = '') => {
+    const params = new URLSearchParams({ type });
+    if (search) params.set('search', search);
+    if (include) params.set('include', include);
+    return get<{ success: boolean; data: LocationValueOption[] }>(`location-values?${params.toString()}`);
+  },
 };
 
 // Health Check API

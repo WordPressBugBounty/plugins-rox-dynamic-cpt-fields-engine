@@ -45,7 +45,7 @@ class ListFieldTypes extends AbstractAbility {
 	 * @return string
 	 */
 	public function description(): string {
-		return 'Lists the field types a field can have (text, select, image, repeater and so on) with their label and category. A field\'s `type` must be one of these. Types that belong to the Pro plugin appear only while it is active.';
+		return 'Lists the field types a field can have (text, select, image, repeater and so on) with their label and category. A field\'s `type` must be one of these. Types that belong to the Pro plugin appear only while it is active. A type that can be read in more than one way also lists `return_formats`: the values its `return_format` key takes and what each gives; the first is the default, used when the key is left out.';
 	}
 
 	/**
@@ -84,11 +84,19 @@ class ListFieldTypes extends AbstractAbility {
 				continue;
 			}
 
-			$types[] = array(
+			$type = array(
 				'type'     => $instance->get_type(),
 				'label'    => $instance->get_label(),
 				'category' => $category,
 			);
+
+			// Not part of FieldTypeInterface: a type from an add-on may not have it.
+			$formats = method_exists( $instance, 'get_return_formats' ) ? (array) $instance->get_return_formats() : array();
+			if ( array() !== $formats ) {
+				$type['return_formats'] = $formats;
+			}
+
+			$types[] = $type;
 		}
 
 		return array(

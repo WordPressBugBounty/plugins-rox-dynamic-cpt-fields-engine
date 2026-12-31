@@ -434,11 +434,11 @@ class ConfigSchema {
 				),
 				'location'              => array(
 					'type'        => 'array<array<object>>',
-					'description' => 'Where the group shows. A list of OR-ed rule groups; each is a list of AND-ed rules shaped {"param": "post_type", "operator": "==", "value": "book"}. Must not be empty.',
+					'description' => 'Where the group shows. A list of OR-ed rule groups; each is a list of AND-ed rules shaped {"param": "post_type", "operator": "==", "value": "book"}; operator is == or !=. Must not be empty. Params and their values: post_type (post type slug), post (id of one post or page), post_status (publish, draft, pending, private, future), taxonomy (taxonomy slug: the term edit screens), term (id of one term), user_form (add, edit, profile or all), user_role (role slug, or all), options_page (options page menu slug). Pro only: page_template (template file such as "templates/full-width.php"; "" is the default template), post_parent (parent post id; 0 means top level), post_author (user id), post_format (aside, gallery, link, image, quote, status, video, audio, chat or standard), post_taxonomy (id of a term the post has), current_user_role (role slug of the person viewing, or all), current_user_capability (a capability such as edit_posts). Look up ids and template files with list-location-values.',
 				),
 				'fields'                => array(
 					'type'        => 'array<object>',
-					'description' => 'The fields. Each item needs a type (see list-field-types), a name (the meta key) and a label. Common keys: id, name, label, type, description, placeholder, default_value, required, field_width, show_in_rest (true makes the saved values public at /wp-json for posts anyone can read; leave it out unless asked), conditional_logic, options (choice fields), return_format. Further keys depend on the field type.',
+					'description' => 'The fields. Each item needs a type (see list-field-types), a name (the meta key) and a label. Common keys: id, name, label, type, description, placeholder, default_value, required, field_width, show_in_rest (true makes the saved values public at /wp-json for posts anyone can read; leave it out unless asked), allow_in_blocks (false stops blocks from showing the value on the site; leave it out unless asked, it is on by default), conditional_logic, options (choice fields), return_format (what the value is read as; list-field-types gives each type\'s values, and leave it out for the default). Further keys depend on the field type, for example on_label and off_label on a toggle.',
 				),
 				'position'              => array(
 					'type'        => 'string',

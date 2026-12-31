@@ -21,6 +21,7 @@ use RDCFE\REST\Endpoints\FieldGroupsEndpoint;
 use RDCFE\REST\Endpoints\OptionsPagesEndpoint;
 use RDCFE\REST\Endpoints\ImportExportEndpoint;
 use RDCFE\REST\Endpoints\SettingsEndpoint;
+use RDCFE\REST\Endpoints\LocationValuesEndpoint;
 use RDCFE\Mcp\REST\McpSettingsEndpoint;
 
 /**
@@ -65,6 +66,9 @@ class RestManager {
 		$this->register_endpoint( new TaxonomiesEndpoint() );
 		$this->register_endpoint( new FieldGroupsEndpoint() );
 		$this->register_endpoint( new OptionsPagesEndpoint() );
+
+		// Value pickers of the Location Rules builder.
+		$this->register_endpoint( new LocationValuesEndpoint() );
 
 		// Tools endpoints (import/export).
 		$this->register_endpoint( new ImportExportEndpoint() );

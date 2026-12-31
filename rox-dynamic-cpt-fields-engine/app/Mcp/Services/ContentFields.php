@@ -90,7 +90,8 @@ class ContentFields {
 	 * Post types the content tools may work with, slug => label.
 	 *
 	 * A post type counts when a published DFE post type configuration registers it,
-	 * or when it has an admin screen and a published field group targets it.
+	 * or when it has an admin screen and a published field group targets it, its
+	 * new posts, or at least one of its existing posts.
 	 *
 	 * @return array<string, string>
 	 */
@@ -141,9 +142,157 @@ class ContentFields {
 			if ( self::names_post_type( $data, $post_type ) || $this->matcher()->matches( $data, $context ) ) {
 				return true;
 			}
+
+			// A group for one post, the children of a page, one template and so on
+			// never matches a new post, but it does match a post that exists.
+			if ( $this->matches_existing_post( $data, $post_type ) ) {
+				return true;
+			}
 		}
 
 		return false;
+	}
+
+	/**
+	 * Whether a field group matches at least one existing post of this type.
+	 *
+	 * Only rule groups with a rule that points at existing posts are looked at
+	 * (`post`, `post_parent`, `page_template`, `post_author`, `post_status`,
+	 * `post_taxonomy`, `post_format` with `==`). For each, one post that fits
+	 * those rules is loaded and the whole group is matched against it.
+	 *
+	 * @param array<string, mixed> $data      Field group data.
+	 * @param string               $post_type Post type slug.
+	 * @return bool
+	 */
+	private function matches_existing_post( array $data, string $post_type ): bool {
+		foreach ( LocationMatcher::normalize_location_groups( (array) ( $data['location'] ?? array() ) ) as $rules ) {
+			$args = self::existing_post_query( (array) $rules, $post_type );
+
+			if ( null === $args ) {
+				continue;
+			}
+
+			foreach ( get_posts( $args ) as $post_id ) {
+				$post = get_post( (int) $post_id );
+
+				if ( $post instanceof WP_Post && $this->matcher()->matches( $data, $this->context_for_post( $post ) ) ) {
+					return true;
+				}
+			}
+		}
+
+		return false;
+	}
+
+	/**
+	 * Query for one post of this type that a rule group points at, or null when
+	 * none of its rules points at existing posts.
+	 *
+	 * @param array<int, mixed> $rules     AND-ed rules of one rule group.
+	 * @param string            $post_type Post type slug.
+	 * @return array<string, mixed>|null
+	 */
+	private static function existing_post_query( array $rules, string $post_type ): ?array {
+		$args      = array(
+			'post_type'        => $post_type,
+			'post_status'      => self::STATUSES,
+			'posts_per_page'   => 1,
+			'fields'           => 'ids',
+			'no_found_rows'    => true,
+			'suppress_filters' => true,
+		);
+		$tax_query = array();
+		$narrowed  = false;
+
+		foreach ( $rules as $rule ) {
+			if ( ! is_array( $rule ) || '==' !== ( $rule['operator'] ?? '' ) ) {
+				continue;
+			}
+
+			$value = is_scalar( $rule['value'] ?? null ) ? (string) $rule['value'] : '';
+
+			switch ( (string) ( $rule['param'] ?? '' ) ) {
+				case 'post_type':
+					// The branch is for another post type: no post of this one fits.
+					if ( $value !== $post_type ) {
+						return null;
+					}
+					break;
+
+				case 'post':
+					if ( (int) $value <= 0 ) {
+						return null;
+					}
+					$args['p'] = (int) $value;
+					$narrowed  = true;
+					break;
+
+				case 'post_parent':
+					// 0 (top level) already matches a new post.
+					if ( (int) $value > 0 ) {
+						$args['post_parent'] = (int) $value;
+						$narrowed            = true;
+					}
+					break;
+
+				case 'page_template':
+					if ( '' !== $value && 'default' !== $value ) {
+						$args['meta_key']   = '_wp_page_template'; // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- one post, only for a group the cheap checks did not settle.
+						$args['meta_value'] = $value; // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- as above.
+						$narrowed           = true;
+					}
+					break;
+
+				case 'post_author':
+					if ( (int) $value > 0 ) {
+						$args['author'] = (int) $value;
+						$narrowed       = true;
+					}
+					break;
+
+				case 'post_status':
+					if ( in_array( $value, self::STATUSES, true ) ) {
+						$args['post_status'] = $value;
+						$narrowed            = true;
+					}
+					break;
+
+				case 'post_taxonomy':
+					$term = (int) $value > 0 ? get_term( (int) $value ) : null;
+					if ( $term instanceof \WP_Term ) {
+						$tax_query[] = array(
+							'taxonomy' => $term->taxonomy,
+							'field'    => 'term_id',
+							'terms'    => $term->term_id,
+						);
+						$narrowed    = true;
+					}
+					break;
+
+				case 'post_format':
+					// "standard" means no format term, which a new post already has.
+					if ( '' !== $value && 'standard' !== $value ) {
+						$tax_query[] = array(
+							'taxonomy' => 'post_format',
+							'field'    => 'slug',
+							'terms'    => 'post-format-' . $value,
+						);
+						$narrowed    = true;
+					}
+					break;
+			}
+		}
+
+		if ( ! $narrowed ) {
+			return null;
+		}
+
+		if ( array() !== $tax_query ) {
+			$args['tax_query'] = $tax_query; // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query -- one post, as above.
+		}
+
+		return $args;
 	}
 
 	/**
@@ -294,8 +443,37 @@ class ContentFields {
 		$context = $this->term_context( null, $taxonomy );
 
 		foreach ( $this->groups() as $group ) {
-			if ( $this->matcher()->matches( (array) ( $group['data'] ?? array() ), $context ) ) {
+			$data = (array) ( $group['data'] ?? array() );
+
+			if ( $this->matcher()->matches( $data, $context ) || $this->matches_existing_term( $data, $taxonomy ) ) {
 				return true;
+			}
+		}
+
+		return false;
+	}
+
+	/**
+	 * Whether a field group with a `term == <id>` rule matches that term, when it
+	 * belongs to this taxonomy. Such a group never matches a new term.
+	 *
+	 * @param array<string, mixed> $data     Field group data.
+	 * @param string               $taxonomy Taxonomy slug.
+	 * @return bool
+	 */
+	private function matches_existing_term( array $data, string $taxonomy ): bool {
+		foreach ( LocationMatcher::normalize_location_groups( (array) ( $data['location'] ?? array() ) ) as $rules ) {
+			foreach ( (array) $rules as $rule ) {
+				if ( ! is_array( $rule ) || 'term' !== ( $rule['param'] ?? '' ) || '==' !== ( $rule['operator'] ?? '' ) ) {
+					continue;
+				}
+
+				$term_id = is_scalar( $rule['value'] ?? null ) ? (int) $rule['value'] : 0;
+				$term    = $term_id > 0 ? get_term( $term_id, $taxonomy ) : null;
+
+				if ( $term instanceof \WP_Term && $this->matcher()->matches( $data, $this->term_context( $term, $taxonomy ) ) ) {
+					return true;
+				}
 			}
 		}
 

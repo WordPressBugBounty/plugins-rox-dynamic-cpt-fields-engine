@@ -94,6 +94,8 @@ export interface MetaField {
   quick_edit: boolean;
   revision_support: boolean;
   show_in_rest: boolean;
+  // Blocks may show the value (Block Bindings source `rdcfe/field`). Missing means true.
+  allow_in_blocks?: boolean;
   conditional_logic: ConditionalLogic | null;
   // Regex validation (Pro). Both keys are optional; the Pro server-side
   // validator skips fields whose `validation_pattern` is empty/missing.
@@ -113,8 +115,13 @@ export interface MetaField {
   min_search_characters?: number;
   // Checkbox/Radio specific
   options_layout?: 'vertical' | 'horizontal';
-  // Image/Relational specific
-  return_format?: 'array' | 'url' | 'id' | 'object';
+  // Return format. Image / file / gallery: 'array' | 'url' | 'id'. Relational:
+  // 'id' | 'object'. Select / checkbox / radio: 'key' | 'label' | 'both'.
+  // Toggle: 'bool' | 'label'. Icon (Pro): 'name' | 'html'.
+  return_format?: 'array' | 'url' | 'id' | 'object' | 'key' | 'label' | 'both' | 'bool' | 'name' | 'html';
+  // Toggle specific: text the 'label' return format gives (default "On" / "Off").
+  on_label?: string;
+  off_label?: string;
   // Group/Repeater specific
   sub_fields?: MetaField[];
   min?: number;

@@ -3,7 +3,7 @@ Contributors: ataurr
 Tags: custom post types, custom fields, taxonomies, meta fields, dynamic content
 Requires at least: 6.5
 Tested up to: 7.2
-Stable tag: 1.2.5
+Stable tag: 1.2.6
 Requires PHP: 8.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -334,6 +334,22 @@ Drive Dynamic Fields Engine from Claude Desktop, Claude Code, Cursor, VS Code or
 
 
 == Changelog ==
+= 1.2.6 =
+* Added: Location rules can target a specific post or page, parent, term, author or page template, picked from a searchable list.
+* Added: WordPress core blocks (Paragraph, Heading, Button, Image) can show field values with Block Bindings.
+* Added: "Use in blocks" setting for each field, so you choose which fields blocks can show.
+* Added: Return Format for Select, Radio, Checkbox and Toggle fields, and On / Off labels for Toggle fields.
+* Added: AI clients (MCP) can look up posts, pages, terms, users and page templates to use in location rules.
+* Improved: Better compatibility with GutenKit. Each post reads its own field settings, and the field groups, post types and taxonomies you saved in the admin are available to it.
+* Improved: rdcfe_get_field() can read a field inside a Group (group.sub_field).
+* Improved: AI clients (MCP) can see and set the Return Format of each field, and the On / Off labels of Toggle fields.
+* Improved: With Content on, AI clients (MCP) can work with fields shown on a specific post, page, parent, template, author or term.
+* Fixed: Typing in the Bulk Options box keeps new lines and spaces.
+* Fixed: Image and File fields show the Return Format the site really uses.
+* Fixed: A context such as "settings_2" is no longer read as a term.
+* Fixed: A field group with an empty location is refused with a clear message.
+* Note: rdcfe_get_option() and rdcfe_get_term_field() now return the format chosen on the field, the same as rdcfe_get_field(). For example, an image field set to Array gives an array instead of the ID. Check your theme code if it uses these functions.
+
 = 1.2.5 =
 * Added: Get Support link on the Dashboard.
 * Improved: Sub-fields show their Name/ID, and the Name/ID stays the same when you edit the label.
